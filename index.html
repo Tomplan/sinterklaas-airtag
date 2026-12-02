@@ -18,21 +18,18 @@
     .brand { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; min-width: 0; padding: 0; border: 0; background: transparent; color: #fff; text-align: left; font-size: 16px; font-weight: 700; cursor: pointer; }
     .status-dot { -webkit-flex: none; flex: none; width: 10px; height: 10px; margin-right: 10px; border-radius: 50%; background: #30d158; box-shadow: 0 0 12px #30d158; -webkit-animation: glow 1.8s ease-in-out infinite; animation: glow 1.8s ease-in-out infinite; }
     .counter { -webkit-flex: none; flex: none; margin-left: 12px; color: #98989d; font-size: 13px; white-space: nowrap; }
-    .map { position: relative; -webkit-flex: 1 1 0; flex: 1 1 0; min-height: 0; overflow: hidden; cursor: pointer; }
+    .map { position: relative; -webkit-flex: 1 1 0; flex: 1 1 0; min-height: 0; overflow: hidden; }
     .map img { position: absolute; top: 50%; left: 50%; display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; -webkit-transform: translate(-50%, -50%); transform: translate(-50%, -50%); }
-    .radar { position: absolute; z-index: 1; width: 22px; height: 22px; margin: -11px 0 0 -11px; border: 3px solid #fff; border-radius: 50%; background: #30d158; box-shadow: 0 0 18px rgba(48, 209, 88, .8); pointer-events: none; -webkit-transition: left .8s ease, top .8s ease; transition: left .8s ease, top .8s ease; }
+    .radar { position: absolute; z-index: 1; width: 26px; height: 26px; margin: -13px 0 0 -13px; color: #30d158; font-size: 32px; font-weight: bold; line-height: 26px; text-align: center; text-shadow: 0 0 12px rgba(48, 209, 88, .8); pointer-events: none; -webkit-transition: left .8s ease, top .8s ease; transition: left .8s ease, top .8s ease; }
     .radar.direct { -webkit-transition: none; transition: none; }
-    .radar:after { position: absolute; top: -3px; left: -3px; width: 22px; height: 22px; border-radius: 50%; background: rgba(48, 209, 88, .6); content: ""; -webkit-animation: pulse 2s ease-out infinite; animation: pulse 2s ease-out infinite; }
-    .panel { -webkit-flex: none; flex: none; margin: 12px 16px 16px; padding: 20px; border-radius: 20px; background: #1c1c1e; }
+    .radar:after { position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: rgba(48, 209, 88, .35); content: ""; -webkit-animation: pulse 2s ease-out infinite; animation: pulse 2s ease-out infinite; }
+    .panel { -webkit-flex: none; flex: none; max-height: 65%; overflow-y: auto; margin: 12px 16px 16px; padding: 20px; border-radius: 20px; background: #1c1c1e; -webkit-overflow-scrolling: touch; }
     .eyebrow { margin: 0 0 5px; color: #30d158; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
     h1 { margin: 0 0 8px; font-size: 24px; line-height: 1.15; }
     .hint { margin: 0 0 15px; color: #c7c7cc; font-size: 16px; line-height: 1.35; }
     .controls { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; }
     .controls button { min-height: 48px; margin: 0 10px 6px 0; padding: 0 20px; border: 0; border-radius: 10px; background: #30d158; color: #062c10; font-weight: 700; cursor: pointer; }
-    .controls .search-button { background: #2c2c2e; color: #fff; }
-    .controls .search-button.active { background: #ff9f0a; color: #241400; }
     .message { min-height: 18px; margin: 8px 0 0; color: #ff9f0a; font-size: 13px; line-height: 1.3; }
-    .replay { display: none; margin-top: 6px; padding: 8px 12px; border: 1px solid #636366; border-radius: 8px; background: #2c2c2e; color: #fff; cursor: pointer; }
     .finished { display: none; color: #30d158; font-size: 17px; line-height: 1.4; }
     .editor { display: none; -webkit-flex: none; flex: none; max-height: 48%; overflow-y: auto; margin: 8px 16px 16px; padding: 16px; border-radius: 20px; background: #1c1c1e; -webkit-overflow-scrolling: touch; }
     .editor.active { display: block; }
@@ -85,44 +82,47 @@
 <body>
   <div class="app" id="app">
     <div class="admin" id="admin">
-      <span id="coordinates">CONFIGURATIEMODUS: tik op de plattegrond</span>
+      <span id="coordinates">CONFIGURATIEMODUS</span>
       <button type="button" id="close-admin">Sluiten</button>
     </div>
     <header class="status">
       <button type="button" class="brand" id="brand"><span class="status-dot"></span><span>AirTag XL - Autosleutel Pro</span></button>
       <span class="counter" id="counter"></span>
     </header>
-    <main class="map" id="map" aria-label="Plattegrond met de locatie van het cadeau">
-      <img id="floorplan" src="plattegrond.png" alt="Plattegrond met de locatie van het cadeau">
-      <span class="radar" id="radar" aria-hidden="true"></span>
+    <main class="map" id="map" aria-label="Illustratie van het zoeksignaal">
+      <img id="floorplan" alt="">
+      <span class="radar" id="radar" aria-hidden="true">×</span>
     </main>
     <section class="panel" aria-labelledby="gift-title">
-      <p class="eyebrow">Locatie gevonden</p>
+      <p class="eyebrow" id="eyebrow">Zoek het signaal</p>
       <h1 id="gift-title"></h1>
       <p class="hint" id="hint"></p>
-      <div class="controls" id="scan-controls">
-        <button type="button" class="search-button" id="search" aria-pressed="false">Start zoekactie</button>
+      <div class="controls" id="begin-controls">
+        <button type="button" id="begin">Start de zoekactie</button>
+      </div>
+      <div class="controls" id="scan-controls" style="display:none">
         <button type="button" id="scan">Scan QR-code</button>
       </div>
+      <div class="controls" id="next-controls" style="display:none">
+        <button type="button" id="next">Verder zoeken</button>
+      </div>
       <p class="message" id="message" role="status" aria-live="polite"></p>
-      <button type="button" class="replay" id="replay-speech">Beluister de reactie</button>
       <div class="finished" id="finished" role="status"></div>
     </section>
     <section class="editor" id="editor" aria-labelledby="editor-title">
-      <h2 id="editor-title">Cadeaus aanpassen</h2>
-      <p>Kies een cadeau, pas de gegevens aan en tik op de plattegrond voor de locatie. Publiceer als alles klaar is.</p>
-      <label>Cadeau
+      <h2 id="editor-title">Zoektocht aanpassen</h2>
+      <p>De kaartjes moeten in deze volgorde worden gescand. Pas de verstopplekken en voorleesteksten aan waar nodig. Wijzig je een cadeauplek, pas dan ook de aanwijzing op het vorige kaartje aan.</p>
+      <label>Kaartje
         <select id="edit-select"></select>
       </label>
-      <label>Titel
-        <input id="edit-title" type="text" maxlength="100">
+      <label>Verstopplek (alleen op de afdruk)
+        <input id="edit-location" type="text" maxlength="200">
       </label>
-      <label>Hint
-        <textarea id="edit-hint" maxlength="500"></textarea>
+      <label>Tekst om luidop voor te lezen na het scannen
+        <textarea id="edit-quote" maxlength="500"></textarea>
       </label>
-      <p id="edit-position"></p>
       <button type="button" id="print-cards">Print QR-kaartjes</button>
-      <p>Leg het kaartje met hetzelfde nummer bij elk cadeau. De QR-codes blijven gelijk als je de titel of locatie verandert.</p>
+      <p>Leg de kaartjes op de afgedrukte plekken. Knip de plekbeschrijving van elk kaartje af, zodat Bartjan die niet ziet.</p>
       <label>GitHub-token (wordt niet opgeslagen)
         <input id="edit-token" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
       </label>
@@ -131,7 +131,7 @@
     </section>
   </div>
   <div class="scanner" id="scanner" role="dialog" aria-modal="true" aria-labelledby="scanner-title">
-    <h2 id="scanner-title">Scan het kaartje bij het cadeau</h2>
+    <h2 id="scanner-title">Scan de gevonden QR-code</h2>
     <video id="camera" autoplay playsinline webkit-playsinline muted></video>
     <p id="scanner-message" role="status" aria-live="polite">Richt de camera op de QR-code.</p>
     <button type="button" id="stop-scan">Annuleren</button>
@@ -12773,34 +12773,40 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   <script>
     /*
      * Pas de cadeaus hieronder aan of publiceer ze via de configuratiemodus.
-     * Zet je eigen plattegrond.png naast index.html; zonder die afbeelding
-     * verschijnt automatisch de ingebouwde voorbeeldplattegrond.
      * Tik vijf keer snel op de titel om de configuratiemodus te openen.
-     * Print daar de QR-kaartjes en leg ieder kaartje bij het juiste cadeau.
+     * Print daar de QR-kaartjes en leg ze op de aangegeven plekken.
      * Het zoekgeluid varieert willekeurig en meet geen echte afstand.
      */
     var gifts = /* BEGIN GIFTS */[
-      {"title":"Cadeau 1","hint":"Zoek bij de bank. En geef je vrouw dit keer niet meteen de schuld!","x":27,"y":30,"code":"123"},
-      {"title":"Cadeau 2","hint":"In de buurt van de keuken misschien? Je eigen broekzak is al gecontroleerd.","x":74,"y":29,"code":"234"},
-      {"title":"Cadeau 3","hint":"Kijk eens bij de tafel. De autosleutels zaten echt in jouw broekzak!","x":36,"y":73,"code":"345"},
-      {"title":"Cadeau 4","hint":"Het laatste signaal komt van bij de kast. Je vrouw heeft een waterdicht alibi.","x":77,"y":72,"code":"456"}
+      {"location":"Garage, bij de deur","quote":"Goed zo, de eerste QR-code gevonden! Een cadeau zie ik nog niet. Misschien moet ik op een andere verdieping verder zoeken!"},
+      {"location":"Noahs kamer, eerste verdieping","quote":"Een aanwijzing! Mijn eerste cadeau ligt onder Timons hoofdkussen. Daar ga ik kijken!"},
+      {"location":"Timons kamer, onder zijn hoofdkussen: cadeau 1 en QR-code samen","quote":"Cadeau één gevonden! Maar ik ben nog niet klaar. Verder zoeken maar!"},
+      {"location":"Bijkeuken, gelijkvloers","quote":"Hier ligt geen cadeau, maar ik ben op het goede spoor. Misschien moet ik weer eens helemaal naar boven!"},
+      {"location":"Logeerkamer, tweede verdieping","quote":"Een aanwijzing! Cadeau twee ligt op de eerste verdieping, achter een doos in het berghok."},
+      {"location":"Berghok, eerste verdieping, achter een doos: cadeau 2 en QR-code samen","quote":"Cadeau twee gevonden! En het zat niet eens in mijn broekzak. Ik zoek verder!"},
+      {"location":"Toilet, tweede verdieping","quote":"Nog geen cadeau, maar wel de juiste QR-code! Ik probeer het nu weer eens beneden."},
+      {"location":"Keuken, gelijkvloers","quote":"Een aanwijzing! Cadeau drie ligt in de logeerkamer op de tweede verdieping, onder het bed."},
+      {"location":"Logeerkamer, tweede verdieping, onder het bed: cadeau 3 en QR-code samen","quote":"Cadeau drie gevonden! Er is nog één cadeau te gaan, dus ik blijf zoeken!"},
+      {"location":"Toilet, eerste verdieping","quote":"Goed zo, ik ben weer een stap verder. Zou ik beneden meer geluk hebben?"},
+      {"location":"Garage, op een andere plek dan kaartje 1","quote":"De laatste aanwijzing! Het vierde cadeau ligt op de plek waar ik aan deze zoektocht begon. Terug naar de bank!"},
+      {"location":"Bank in de woonkamer, op Bartjans beginplek: cadeau 4 en laatste QR-code","quote":"Gevonden! Alle vier de cadeaus zijn terecht. En deze keer hoefde niemand in mijn broekzak te zoeken!"}
     ]/* END GIFTS */;
 
     (function () {
       var index = 0;
+      var started = false;
+      var awaitingNext = false;
       var adminActive = false;
       var taps = [];
-      var markerX = gifts[0].x;
-      var markerY = gifts[0].y;
+      var markerX = 50;
+      var markerY = 50;
       var app = document.getElementById("app");
       var map = document.getElementById("map");
       var image = document.getElementById("floorplan");
       var radar = document.getElementById("radar");
       var admin = document.getElementById("admin");
-      var coordinates = document.getElementById("coordinates");
       var message = document.getElementById("message");
       var scanControls = document.getElementById("scan-controls");
-      var searchButton = document.getElementById("search");
       var scanner = document.getElementById("scanner");
       var scannerMessage = document.getElementById("scanner-message");
       var camera = document.getElementById("camera");
@@ -12812,9 +12818,8 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       var panel = document.querySelector(".panel");
       var editor = document.getElementById("editor");
       var select = document.getElementById("edit-select");
-      var editTitle = document.getElementById("edit-title");
-      var editHint = document.getElementById("edit-hint");
-      var editPosition = document.getElementById("edit-position");
+      var editLocation = document.getElementById("edit-location");
+      var editQuote = document.getElementById("edit-quote");
       var editToken = document.getElementById("edit-token");
       var editMessage = document.getElementById("editor-message");
       var publishButton = document.getElementById("publish");
@@ -12826,18 +12831,10 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       var searchSession = 0;
       var searchActive = false;
       var searchPace = 0;
-      var speechTimer = null;
-      var speechWatchdog = null;
-      var speechSession = 0;
-      var lastQuote = "";
-      var replaySpeech = document.getElementById("replay-speech");
-      var successQuotes = [
-        "Wie heeft dat nu weer hier gelegd!",
-        "Kijk eens aan! En deze zat niet eens in je broekzak!",
-        "Gevonden! Je vrouw heeft deze keer echt een alibi.",
-        "Hoera, alles gevonden! Nu de autosleutels nog!"
-      ];
-      var placeholder = '<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="700" viewBox="0 0 1000 700"><rect width="1000" height="700" fill="#141416"/><rect x="50" y="45" width="900" height="610" rx="8" fill="#252528" stroke="#616166" stroke-width="12"/><path d="M500 45v610M50 350h900" fill="none" stroke="#616166" stroke-width="10"/><path d="M500 155v75M500 465v75M220 350h90M690 350h90" stroke="#252528" stroke-width="14"/><g fill="#38383c" stroke="#77777d" stroke-width="4"><rect x="130" y="125" width="240" height="100" rx="20"/><rect x="620" y="115" width="220" height="120" rx="8"/><rect x="160" y="465" width="200" height="110" rx="55"/><rect x="650" y="445" width="180" height="150" rx="6"/></g><g fill="#b4b4ba" font-family="Arial,sans-serif" font-size="26" text-anchor="middle"><text x="250" y="275">BANK</text><text x="730" y="275">KEUKEN</text><text x="260" y="625">TAFEL</text><text x="740" y="625">KAST</text></g></svg>';
+      var radarTimer = null;
+      var radarActive = false;
+      var radarAngle = 0;
+      var placeholder = '<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="700" viewBox="0 0 1000 700"><rect width="1000" height="700" fill="#141416"/><circle cx="500" cy="350" r="220" fill="none" stroke="#313c32" stroke-width="3"/><circle cx="500" cy="350" r="150" fill="none" stroke="#313c32" stroke-width="3"/><circle cx="500" cy="350" r="80" fill="none" stroke="#313c32" stroke-width="3"/></svg>';
 
       function sizeApp() {
         app.style.height = window.innerHeight + "px";
@@ -12861,13 +12858,48 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         }
       }
 
-      function showGift() {
-        var gift = gifts[index];
-        document.getElementById("counter").textContent = "Signaal " + (index + 1) + " van " + gifts.length;
-        document.getElementById("gift-title").textContent = gift.title;
-        document.getElementById("hint").textContent = gift.hint;
-        markerX = gift.x;
-        markerY = gift.y;
+      function moveRadar() {
+        var radius;
+        if (!radarActive) {
+          return;
+        }
+        radarAngle += 0.3 + Math.random() * 0.5;
+        radius = 120 + Math.random() * 70;
+        markerX = 50 + Math.cos(radarAngle) * radius / 10;
+        markerY = 50 + Math.sin(radarAngle) * radius / 7;
+        positionMarker(false);
+        radarTimer = window.setTimeout(moveRadar, 900);
+      }
+
+      function startRadar() {
+        if (radarActive || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+          return;
+        }
+        radarActive = true;
+        radarAngle = Math.random() * Math.PI * 2;
+        moveRadar();
+      }
+
+      function stopRadar() {
+        radarActive = false;
+        if (radarTimer !== null) {
+          window.clearTimeout(radarTimer);
+          radarTimer = null;
+        }
+      }
+
+      function showIntro() {
+        document.getElementById("counter").textContent = "Cadeaus 0 van 4";
+        document.getElementById("eyebrow").textContent = "Welkom Bartjan";
+        document.getElementById("gift-title").textContent = "Op zoek naar je cadeaus";
+        document.getElementById("hint").textContent = "Zoek de QR-codes in huis en scan ze met de app. Lees (of ROEP) elke boodschap luidop voor. Een juist kaartje mag je meenemen. Laat de andere liggen: die kunnen later alsnog helpen. Blijf zoeken tot je alle vier de cadeaus hebt gevonden!";
+      }
+
+      function showSearch() {
+        document.getElementById("counter").textContent = "Cadeaus " + Math.floor(index / 3) + " van 4";
+        document.getElementById("eyebrow").textContent = "Zoek het signaal";
+        document.getElementById("gift-title").textContent = "Zoek en scan een QR-code";
+        document.getElementById("hint").textContent = "Ga op zoek en scan de QR-code die je vindt.";
         positionMarker(false);
       }
 
@@ -12876,17 +12908,14 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       }
 
       function updateDraft() {
-        draft[selected].title = editTitle.value;
-        draft[selected].hint = editHint.value;
+        draft[selected].location = editLocation.value;
+        draft[selected].quote = editQuote.value;
       }
 
       function showEditorGift() {
         var gift = draft[selected];
-        editTitle.value = gift.title;
-        editHint.value = gift.hint;
-        editPosition.textContent = "Locatie: x: " + gift.x + ", y: " + gift.y;
-        markerX = gift.x;
-        markerY = gift.y;
+        editLocation.value = gift.location;
+        editQuote.value = gift.quote;
         positionMarker(true);
       }
 
@@ -12899,7 +12928,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         for (i = 0; i < draft.length; i += 1) {
           option = document.createElement("option");
           option.value = i;
-          option.textContent = "Cadeau " + (i + 1);
+          option.textContent = "Kaartje " + (i + 1);
           select.appendChild(option);
         }
         select.value = String(selected);
@@ -12941,8 +12970,8 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         publishing = false;
         publishButton.disabled = false;
         select.disabled = false;
-        editTitle.disabled = false;
-        editHint.disabled = false;
+        editLocation.disabled = false;
+        editQuote.disabled = false;
         editToken.disabled = false;
         editMessage.textContent = text;
       }
@@ -12954,8 +12983,8 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         var end = "/* END " + "GIFTS */";
         updateDraft();
         for (i = 0; i < draft.length; i += 1) {
-          if (!draft[i].title.trim() || !draft[i].hint.trim()) {
-            editMessage.textContent = "Controleer cadeau " + (i + 1) + ": vul een titel en hint in.";
+          if (!draft[i].location.trim() || !draft[i].quote.trim()) {
+            editMessage.textContent = "Controleer kaartje " + (i + 1) + ": vul alle velden in.";
             return;
           }
         }
@@ -12972,8 +13001,8 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         publishing = true;
         publishButton.disabled = true;
         select.disabled = true;
-        editTitle.disabled = true;
-        editHint.disabled = true;
+        editLocation.disabled = true;
+        editQuote.disabled = true;
         editToken.disabled = true;
         editMessage.textContent = "Bezig met publiceren naar GitHub...";
         requestGitHub("GET", token, null, function (error, response) {
@@ -13011,9 +13040,12 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
             }
             gifts = copyGifts(draft);
             index = 0;
-            scanControls.style.display = "";
+            started = false;
+            awaitingNext = false;
+            document.getElementById("begin-controls").style.display = "";
+            scanControls.style.display = "none";
+            document.getElementById("next-controls").style.display = "none";
             document.getElementById("finished").style.display = "none";
-            replaySpeech.style.display = "none";
             message.textContent = "";
             finishPublishing("Opgeslagen op GitHub! De website wordt bijgewerkt; dit kan enkele minuten duren.");
           });
@@ -13063,9 +13095,6 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
           window.clearTimeout(searchTimer);
           searchTimer = null;
         }
-        searchButton.textContent = "Start zoekactie";
-        searchButton.className = "search-button";
-        searchButton.setAttribute("aria-pressed", "false");
       }
 
       function searchBeep(session) {
@@ -13076,7 +13105,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         }
         if (audioContext.state && audioContext.state !== "running") {
           stopSearch();
-          message.textContent = "Het zoekgeluid is onderbroken. Start de zoekactie opnieuw.";
+          message.textContent = "Het zoekgeluid is onderbroken. Tik op ‘Scan QR-code’ om het opnieuw te proberen.";
           return;
         }
         try {
@@ -13084,7 +13113,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
           tone(frequency, frequency * 1.08, 0, 0.09, 0.07, "sine");
         } catch (error) {
           stopSearch();
-          message.textContent = "Het zoekgeluid kon niet worden afgespeeld. Controleer het geluid en probeer opnieuw.";
+          message.textContent = "Het zoekgeluid kon niet worden afgespeeld. Controleer het geluid en tik op ‘Scan QR-code’ om het opnieuw te proberen.";
           return;
         }
         searchPace += 0.05 + Math.random() * 0.12;
@@ -13095,19 +13124,14 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         searchTimer = window.setTimeout(function () { searchBeep(session); }, delay);
       }
 
-      function toggleSearch() {
+      function startSearch() {
         var session;
         if (searchActive) {
-          stopSearch();
           return;
         }
-        stopSpeech();
         searchActive = true;
         session = ++searchSession;
         searchPace = Math.random() * 0.15;
-        searchButton.textContent = "Stop zoekactie";
-        searchButton.className = "search-button active";
-        searchButton.setAttribute("aria-pressed", "true");
         message.textContent = "";
         prepareAudio(function (ready) {
           if (!searchActive || session !== searchSession) {
@@ -13115,7 +13139,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
           }
           if (!ready) {
             stopSearch();
-            message.textContent = "Geluid is niet beschikbaar. Controleer het geluid van de iPad en probeer opnieuw.";
+            message.textContent = "Geluid is niet beschikbaar. Controleer het geluid van de iPad en tik op ‘Scan QR-code’ om het opnieuw te proberen.";
             return;
           }
           searchBeep(session);
@@ -13135,92 +13159,6 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         } catch (error) {
           return false;
         }
-      }
-
-      function stopSpeech() {
-        speechSession += 1;
-        if (speechTimer !== null) {
-          window.clearTimeout(speechTimer);
-          speechTimer = null;
-        }
-        if (speechWatchdog !== null) {
-          window.clearTimeout(speechWatchdog);
-          speechWatchdog = null;
-        }
-        if (window.speechSynthesis) {
-          window.speechSynthesis.cancel();
-        }
-      }
-
-      function primeSpeech() {
-        var utterance;
-        if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
-          return;
-        }
-        try {
-          utterance = new SpeechSynthesisUtterance(" ");
-          utterance.volume = 0;
-          utterance.lang = "nl-NL";
-          window.speechSynthesis.speak(utterance);
-        } catch (error) {
-          message.textContent = "De stem kon niet worden voorbereid; je kunt na het scannen op ‘Beluister de reactie’ tikken.";
-        }
-      }
-
-      function speakQuote(quote, session) {
-        var utterance;
-        var voices;
-        var i;
-        function failed() {
-          if (session === speechSession) {
-            if (speechWatchdog !== null) {
-              window.clearTimeout(speechWatchdog);
-              speechWatchdog = null;
-            }
-            message.textContent = "“" + quote + "” Tik op ‘Beluister de reactie’ als je de stem niet hoort.";
-          }
-        }
-        if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
-          message.textContent = "“" + quote + "” Gesproken tekst is niet beschikbaar op dit apparaat.";
-          return;
-        }
-        try {
-          utterance = new SpeechSynthesisUtterance(quote);
-          utterance.lang = "nl-NL";
-          utterance.rate = 1;
-          utterance.pitch = 1.15;
-          voices = window.speechSynthesis.getVoices();
-          for (i = 0; i < voices.length; i += 1) {
-            if (/^nl[-_]/i.test(voices[i].lang)) {
-              utterance.voice = voices[i];
-              break;
-            }
-          }
-          utterance.onstart = function () {
-            if (session === speechSession && speechWatchdog !== null) {
-              window.clearTimeout(speechWatchdog);
-              speechWatchdog = null;
-            }
-          };
-          utterance.onerror = failed;
-          speechWatchdog = window.setTimeout(failed, 4000);
-          window.speechSynthesis.speak(utterance);
-        } catch (error) {
-          failed();
-        }
-      }
-
-      function announceSuccess(soundWorked, quote) {
-        var session = ++speechSession;
-        lastQuote = quote;
-        replaySpeech.style.display = "inline-block";
-        message.textContent = "“" + quote + "”" + (soundWorked ? "" : " Het succesgeluid is niet beschikbaar.");
-        speechTimer = window.setTimeout(function () {
-          speechTimer = null;
-          if (session === speechSession) {
-            speakQuote(quote, session);
-          }
-        }, soundWorked ? 850 : 0);
       }
 
       function stopScanner() {
@@ -13243,20 +13181,28 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         scanner.className = "scanner";
       }
 
-      function foundGift() {
-        var soundWorked;
+      function showScanResult(correct) {
+        var quote = correct ? gifts[index].quote + " Ik neem dit kaartje mee!" : "Helaas, hier ligt het niet! Ik laat het kaartje liggen en zoek verder!";
         stopScanner();
         stopSearch();
-        soundWorked = playSuccess();
-        announceSuccess(soundWorked, successQuotes[index % successQuotes.length]);
-        index += 1;
-        if (index < gifts.length) {
-          showGift();
+        stopRadar();
+        if (correct && !playSuccess()) {
+          message.textContent = "Het succesgeluid is niet beschikbaar.";
         } else {
-          document.getElementById("counter").textContent = "Alle signalen gevonden";
-          document.getElementById("gift-title").textContent = "Alle cadeaus gevonden!";
-          document.getElementById("hint").textContent = "Zelfs zonder je vrouw de schuld te geven. Knap gedaan!";
-          scanControls.style.display = "none";
+          message.textContent = "";
+        }
+        if (correct) {
+          index += 1;
+        }
+        awaitingNext = true;
+        document.getElementById("counter").textContent = "Cadeaus " + Math.floor(index / 3) + " van 4";
+        document.getElementById("eyebrow").textContent = "Lees luidop voor";
+        document.getElementById("gift-title").textContent = "Voor Bartjan";
+        document.getElementById("hint").textContent = "“" + quote + "”";
+        scanControls.style.display = "none";
+        if (index < gifts.length) {
+          document.getElementById("next-controls").style.display = "";
+        } else {
           document.getElementById("finished").textContent = "Gefeliciteerd en een heerlijke Sinterklaas!";
           document.getElementById("finished").style.display = "block";
         }
@@ -13278,11 +13224,15 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
             pixels = scanContext.getImageData(0, 0, scanCanvas.width, scanCanvas.height);
             result = jsQR(pixels.data, pixels.width, pixels.height);
             if (result) {
-              if (result.data === "sinterklaas-airtag:" + (index + 1)) {
-                foundGift();
+              if (result.data === "sinterklaas-speurtocht:" + (index + 1)) {
+                showScanResult(true);
                 return;
               }
-              scannerMessage.textContent = "Dit is niet het kaartje voor dit cadeau. Zoek nog even verder!";
+              if (/^sinterklaas-speurtocht:[1-9][0-9]*$/.test(result.data) && Number(result.data.slice("sinterklaas-speurtocht:".length)) <= gifts.length) {
+                showScanResult(false);
+                return;
+              }
+              scannerMessage.textContent = "Deze QR-code hoort niet bij de speurtocht. Scan een ander kaartje.";
             }
           }
         } catch (error) {
@@ -13295,17 +13245,11 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 
       function startScanner() {
         var session;
-        stopSpeech();
+        startSearch();
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !scanContext) {
           message.textContent = "Deze Safari-versie ondersteunt de QR-scanner niet. Probeer een nieuwere iPad of Safari.";
           return;
         }
-        primeSpeech();
-        prepareAudio(function (ready) {
-          if (!ready) {
-            message.textContent = "Geluid is niet beschikbaar; scannen kan nog steeds.";
-          }
-        });
         scanner.className = "scanner active";
         scannerMessage.textContent = "Geef toestemming voor de camera en richt hem op de QR-code.";
         session = ++scanSession;
@@ -13323,7 +13267,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
           camera.srcObject = stream;
           camera.play().then(function () {
             if (session === scanSession) {
-              scannerMessage.textContent = "Richt de camera op het QR-kaartje van dit cadeau.";
+              scannerMessage.textContent = "Richt de camera op het gevonden QR-kaartje.";
               readFrame(session);
             }
           }, function () {
@@ -13347,29 +13291,26 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         var qr;
         var i;
         updateDraft();
+        if (JSON.stringify(draft) !== JSON.stringify(gifts) && !window.confirm("Je wijzigingen zijn nog niet gepubliceerd. De afgedrukte plekken en teksten kunnen afwijken van de app. Toch afdrukken?")) {
+          return;
+        }
         container.innerHTML = "";
         for (i = 0; i < draft.length; i += 1) {
           card = document.createElement("div");
           card.className = "print-card";
           title = document.createElement("h2");
-          title.textContent = "Cadeau " + (i + 1) + ": " + draft[i].title;
+          title.textContent = "Kaartje " + (i + 1) + ": " + draft[i].location;
           card.appendChild(title);
           qr = qrcode(0, "M");
-          qr.addData("sinterklaas-airtag:" + (i + 1));
+          qr.addData("sinterklaas-speurtocht:" + (i + 1));
           qr.make();
           card.insertAdjacentHTML("beforeend", qr.createSvgTag(6, 24));
           container.appendChild(card);
         }
         window.print();
       }
-      image.onerror = function () {
-        image.onerror = null;
-        image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(placeholder);
-      };
       image.onload = function () { positionMarker(true); };
-      if (image.complete && !image.naturalWidth) {
-        image.onerror();
-      }
+      image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(placeholder);
       window.addEventListener("resize", sizeApp);
       window.addEventListener("orientationchange", function () { window.setTimeout(sizeApp, 300); });
       document.getElementById("brand").addEventListener("click", function () {
@@ -13385,10 +13326,9 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
           adminActive = true;
           stopScanner();
           stopSearch();
-          stopSpeech();
+          stopRadar();
           taps = [];
           admin.className = "admin active";
-          coordinates.textContent = "CONFIGURATIEMODUS: tik op de plattegrond";
           startEditor();
         }
       });
@@ -13406,8 +13346,12 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         editToken.value = "";
         editor.className = "editor";
         panel.style.display = "";
-        if (index < gifts.length) {
-          showGift();
+        if (!started) {
+          showIntro();
+        } else if (index < gifts.length && !awaitingNext) {
+          showSearch();
+          startRadar();
+          startSearch();
         } else {
           positionMarker(true);
         }
@@ -13417,53 +13361,45 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         selected = Number(select.value);
         showEditorGift();
       });
-      editTitle.addEventListener("input", updateDraft);
-      editHint.addEventListener("input", updateDraft);
+      editLocation.addEventListener("input", updateDraft);
+      editQuote.addEventListener("input", updateDraft);
       publishButton.addEventListener("click", publish);
       document.getElementById("print-cards").addEventListener("click", printCards);
-      searchButton.addEventListener("click", toggleSearch);
+      document.getElementById("begin").addEventListener("click", function () {
+        started = true;
+        document.getElementById("begin-controls").style.display = "none";
+        scanControls.style.display = "";
+        showSearch();
+        startRadar();
+        startSearch();
+      });
       document.getElementById("scan").addEventListener("click", startScanner);
       document.getElementById("stop-scan").addEventListener("click", stopScanner);
-      replaySpeech.addEventListener("click", function () {
-        stopSpeech();
-        message.textContent = "“" + lastQuote + "”";
-        speakQuote(lastQuote, speechSession);
+      document.getElementById("next").addEventListener("click", function () {
+        awaitingNext = false;
+        document.getElementById("next-controls").style.display = "none";
+        scanControls.style.display = "";
+        message.textContent = "";
+        showSearch();
+        startRadar();
+        startSearch();
       });
       window.addEventListener("pagehide", function () {
         stopScanner();
         stopSearch();
-        stopSpeech();
+        stopRadar();
       });
       document.addEventListener("visibilitychange", function () {
         if (document.hidden) {
           stopSearch();
-          stopSpeech();
+          stopRadar();
+        } else if (started && !adminActive && !awaitingNext && index < gifts.length) {
+          startRadar();
+          startSearch();
         }
-      });
-      map.addEventListener("click", function (event) {
-        var rect;
-        if (!adminActive) {
-          return;
-        }
-        if (publishing) {
-          editMessage.textContent = "Wacht tot het publiceren klaar is.";
-          return;
-        }
-        rect = image.getBoundingClientRect();
-        if (!rect.width || !rect.height || event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) {
-          coordinates.textContent = "CONFIGURATIEMODUS: tik binnen de plattegrond";
-          return;
-        }
-        markerX = Math.round((event.clientX - rect.left) / rect.width * 100);
-        markerY = Math.round((event.clientY - rect.top) / rect.height * 100);
-        draft[selected].x = markerX;
-        draft[selected].y = markerY;
-        editPosition.textContent = "Locatie: x: " + markerX + ", y: " + markerY;
-        coordinates.textContent = "CONFIGURATIEMODUS: x: " + markerX + ", y: " + markerY;
-        positionMarker(true);
       });
       sizeApp();
-      showGift();
+      showIntro();
     }());
   </script>
 </body>
