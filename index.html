@@ -49,13 +49,18 @@
     .editor button { margin-top: 12px; padding: 11px 16px; border: 0; border-radius: 9px; background: #30d158; color: #062c10; font-weight: bold; cursor: pointer; }
     .editor button:disabled { opacity: .5; }
     .editor .editor-message { color: #ffbf5b; white-space: pre-wrap; }
-    .scanner { display: none; position: fixed; z-index: 5; top: 12px; right: 0; bottom: 12px; left: 0; padding: 20px; background: #000; text-align: center; }
-    .scanner.active { display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; -webkit-align-items: center; align-items: center; }
-    .scanner h2 { margin: 0 0 8px; }
-    .scanner video { display: block; width: 100%; max-width: 600px; min-height: 0; -webkit-flex: 1 1 0; flex: 1 1 0; object-fit: contain; background: #1c1c1e; }
-    .scanner p { min-height: 40px; margin: 12px 0; color: #ffbf5b; }
+    .scanner { display: none; position: fixed; z-index: 5; top: 0; right: 0; bottom: 0; left: 0; background: #000; text-align: center; }
+    .scanner.active { display: block; }
+    .scanner-header, .scanner-camera, .scanner-panel { position: absolute; }
+    .scanner-header { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center; }
+    .scanner h2 { margin: 0; font-size: 16px; }
+    .scanner-camera { overflow: hidden; border-radius: 20px; background: #101012; }
+    .scanner video { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .scanner-panel { display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; -webkit-align-items: center; align-items: center; overflow-y: auto; padding: 20px; border-radius: 20px; background: #101012; }
+    .scanner p { margin: auto 0 12px; color: #ffbf5b; }
     .scanner button { padding: 12px 24px; border: 0; border-radius: 10px; background: #3a3a3c; color: #fff; font-weight: bold; }
     .scanner #scanner-fullscreen { margin-bottom: 8px; }
+    .scanner #stop-scan { margin-bottom: auto; }
     .print-cards { display: none; }
     @media print {
       html, body { height: auto; overflow: visible; background: #fff; color: #000; }
@@ -83,11 +88,13 @@
     }
     @media (orientation: portrait) {
       .app { -webkit-justify-content: center; justify-content: center; padding-top: 32px; padding-bottom: 32px; }
-      .map { -webkit-flex: 0 1 70vw; flex: 0 1 70vw; max-height: calc(70vw - 22.4px); margin: 0 16px; border-radius: 20px; background: #101012; }
-      .panel { margin-top: 8px; }
+      .map { -webkit-flex: 0 1 60vw; flex: 0 1 60vw; max-height: calc(60vw - 19.2px); margin: 0 16px; border-radius: 20px; background: #101012; }
+      .panel { min-height: 34%; margin-top: 8px; }
+      .panel .hint, .scanner p { font-size: 18px; }
+      .panel .controls button { font-size: 17px; }
     }
     @media (orientation: portrait) and (max-width: 430px) {
-      .map { max-height: calc(70vw - 14px); margin-right: 10px; margin-left: 10px; }
+      .map { max-height: calc(60vw - 12px); margin-right: 10px; margin-left: 10px; }
     }
     @media (orientation: landscape) and (min-width: 700px) {
       .panel { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; min-height: 34%; }
@@ -175,11 +182,13 @@
     </section>
   </div>
   <div class="scanner" id="scanner" role="dialog" aria-modal="true" aria-labelledby="scanner-title">
-    <h2 id="scanner-title">Scan de gevonden QR-code</h2>
-    <video id="camera" autoplay playsinline webkit-playsinline muted></video>
-    <p id="scanner-message" role="status" aria-live="polite">Richt de camera op de QR-code.</p>
-    <button type="button" id="scanner-fullscreen">Volledig scherm</button>
-    <button type="button" id="stop-scan">Annuleren</button>
+    <div class="scanner-header"><h2 id="scanner-title">Scan de gevonden QR-code</h2></div>
+    <div class="scanner-camera"><video id="camera" autoplay playsinline webkit-playsinline muted></video></div>
+    <div class="scanner-panel">
+      <p id="scanner-message" role="status" aria-live="polite">Richt de camera op de QR-code.</p>
+      <button type="button" id="scanner-fullscreen">Volledig scherm</button>
+      <button type="button" id="stop-scan">Annuleren</button>
+    </div>
   </div>
   <div class="print-cards" id="cards"></div>
   <!--
@@ -12859,6 +12868,9 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       var cameraStatus = document.getElementById("camera-status");
       var scanControls = document.getElementById("scan-controls");
       var scanner = document.getElementById("scanner");
+      var scannerHeader = document.querySelector(".scanner-header");
+      var scannerCamera = document.querySelector(".scanner-camera");
+      var scannerPanel = document.querySelector(".scanner-panel");
       var scannerMessage = document.getElementById("scanner-message");
       var camera = document.getElementById("camera");
       var scanCanvas = document.createElement("canvas");
@@ -12894,6 +12906,22 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       function sizeApp() {
         app.style.height = window.innerHeight + "px";
         positionMarker(true);
+        if (scanner.className === "scanner active") {
+          sizeScanner();
+        }
+      }
+
+      function sizeScanner() {
+        function matchBounds(target, source) {
+          var rect = source.getBoundingClientRect();
+          target.style.left = rect.left + "px";
+          target.style.top = rect.top + "px";
+          target.style.width = rect.width + "px";
+          target.style.height = rect.height + "px";
+        }
+        matchBounds(scannerHeader, document.querySelector(".status"));
+        matchBounds(scannerCamera, map);
+        matchBounds(scannerPanel, panel);
       }
 
       function fullscreenError() {
@@ -13467,6 +13495,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
           return;
         }
         scanner.className = "scanner active";
+        sizeScanner();
         session = ++scanSession;
         if (cameraPrepared && stream) {
           tracks = stream.getVideoTracks();
