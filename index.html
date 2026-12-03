@@ -89,8 +89,10 @@
     @media (orientation: portrait) {
       .app { -webkit-justify-content: center; justify-content: center; padding-top: 32px; padding-bottom: 32px; }
       .map { -webkit-flex: 0 1 60vw; flex: 0 1 60vw; max-height: calc(60vw - 19.2px); margin: 0 16px; border-radius: 20px; background: #101012; }
-      .panel { min-height: 34%; margin-top: 8px; }
-      .panel .hint, .scanner p { font-size: 18px; }
+      .panel { display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; min-height: 34%; margin-top: 8px; }
+      .panel-copy, .panel-actions { -webkit-flex: none; flex: none; }
+      .panel-actions { display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; margin-top: auto; }
+      .panel .hint, .scanner p { font-size: 20px; }
       .panel .controls button { font-size: 17px; }
     }
     @media (orientation: portrait) and (max-width: 430px) {
@@ -134,9 +136,6 @@
         <p class="hint" id="hint"></p>
       </div>
       <div class="panel-actions">
-        <div class="controls" id="begin-controls">
-          <button type="button" id="begin">Start de zoekactie</button>
-        </div>
         <div class="controls">
           <button type="button" id="fullscreen">Volledig scherm</button>
         </div>
@@ -152,6 +151,9 @@
         <p class="message" id="message" role="status" aria-live="polite"></p>
         <p class="camera-status" id="camera-status" role="status" aria-live="polite"></p>
         <div class="finished" id="finished" role="status"></div>
+        <div class="controls" id="begin-controls">
+          <button type="button" id="begin">Start de zoekactie</button>
+        </div>
       </div>
     </section>
     <section class="editor" id="editor" aria-labelledby="editor-title">
