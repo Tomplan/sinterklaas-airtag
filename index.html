@@ -35,6 +35,8 @@
     .controls button { min-height: 48px; margin: 0 0 6px; padding: 0 20px; border: 0; border-radius: 10px; background: #30d158; color: #062c10; font-weight: 700; cursor: pointer; }
     #begin-controls { -webkit-flex-direction: column; flex-direction: column; -webkit-align-items: flex-end; align-items: flex-end; }
     .message { min-height: 18px; margin: 8px 0 0; color: #ff9f0a; font-size: 13px; line-height: 1.3; }
+    .camera-status { margin: 6px 0 0; color: #c7c7cc; font-size: 13px; line-height: 1.3; }
+    .camera-status:empty { display: none; }
     .finished { display: none; color: #30d158; font-size: 17px; line-height: 1.4; }
     .editor { display: none; -webkit-flex: none; flex: none; max-height: 48%; overflow-y: auto; margin: 8px 16px 16px; padding: 16px; border-radius: 20px; background: #1c1c1e; -webkit-overflow-scrolling: touch; }
     .editor.active { display: block; }
@@ -52,8 +54,6 @@
     .scanner video { display: block; width: 100%; max-width: 600px; min-height: 0; -webkit-flex: 1 1 0; flex: 1 1 0; object-fit: contain; background: #1c1c1e; }
     .scanner p { min-height: 40px; margin: 12px 0; color: #ffbf5b; }
     .scanner button { padding: 12px 24px; border: 0; border-radius: 10px; background: #3a3a3c; color: #fff; font-weight: bold; }
-    .photo-button { display: none; position: relative; -webkit-align-self: flex-end; align-self: flex-end; margin: 12px 0; padding: 12px 24px; border-radius: 10px; background: #30d158; color: #062c10; font-weight: bold; overflow: hidden; }
-    .photo-button input { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; }
     .print-cards { display: none; }
     @media print {
       html, body { height: auto; overflow: visible; background: #fff; color: #000; }
@@ -120,6 +120,7 @@
         <div class="controls" id="begin-controls">
           <button type="button" id="begin">Start de zoekactie</button>
           <button type="button" id="fullscreen">Volledig scherm</button>
+          <button type="button" id="prepare-camera">Camera voorbereiden</button>
         </div>
         <div class="controls" id="scan-controls" style="display:none">
           <button type="button" id="scan">Scan QR-code</button>
@@ -128,6 +129,7 @@
           <button type="button" id="next">Verder zoeken</button>
         </div>
         <p class="message" id="message" role="status" aria-live="polite"></p>
+        <p class="camera-status" id="camera-status" role="status" aria-live="polite"></p>
         <div class="finished" id="finished" role="status"></div>
       </div>
     </section>
@@ -159,9 +161,6 @@
     <h2 id="scanner-title">Scan de gevonden QR-code</h2>
     <video id="camera" autoplay playsinline webkit-playsinline muted></video>
     <p id="scanner-message" role="status" aria-live="polite">Richt de camera op de QR-code.</p>
-    <label class="photo-button" id="photo-button">Maak een foto van de QR-code
-      <input id="scan-photo" type="file" accept="image/*" capture="environment">
-    </label>
     <button type="button" id="stop-scan">Annuleren</button>
   </div>
   <div class="print-cards" id="cards"></div>
@@ -12835,15 +12834,18 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       var admin = document.getElementById("admin");
       var message = document.getElementById("message");
       var fullscreenButton = document.getElementById("fullscreen");
+      var prepareCameraButton = document.getElementById("prepare-camera");
+      var cameraStatus = document.getElementById("camera-status");
       var scanControls = document.getElementById("scan-controls");
       var scanner = document.getElementById("scanner");
       var scannerMessage = document.getElementById("scanner-message");
       var camera = document.getElementById("camera");
-      var photoButton = document.getElementById("photo-button");
-      var scanPhoto = document.getElementById("scan-photo");
       var scanCanvas = document.createElement("canvas");
       var scanContext = scanCanvas.getContext("2d");
       var stream = null;
+      var cameraPrepared = false;
+      var cameraPreparing = false;
+      var cameraPreparation = 0;
       var scanSession = 0;
       var scanTimer = null;
       var panel = document.querySelector(".panel");
@@ -13220,25 +13222,101 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         }
       }
 
-      function stopScanner() {
+      function stopCamera() {
         var tracks;
         var i;
+        var oldStream = stream;
+        cameraPreparation += 1;
+        cameraPreparing = false;
+        prepareCameraButton.disabled = false;
+        document.getElementById("begin").disabled = false;
+        fullscreenButton.disabled = false;
+        stream = null;
+        cameraPrepared = false;
+        if (oldStream) {
+          tracks = oldStream.getTracks();
+          for (i = 0; i < tracks.length; i += 1) {
+            tracks[i].stop();
+          }
+        }
+        prepareCameraButton.textContent = "Camera voorbereiden";
+        cameraStatus.textContent = "";
+      }
+
+      function prepareCamera() {
+        var session;
+        if (cameraPrepared) {
+          stopCamera();
+          cameraStatus.textContent = "De camera is uit.";
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          cameraStatus.textContent = "Live camera is hier niet beschikbaar. Open de pagina rechtstreeks in Safari.";
+          return;
+        }
+        cameraPreparing = true;
+        session = ++cameraPreparation;
+        prepareCameraButton.disabled = true;
+        document.getElementById("begin").disabled = true;
+        fullscreenButton.disabled = true;
+        cameraStatus.textContent = "Geef toestemming. De camera blijft daarna aan tijdens de zoektocht, tot je de pagina verlaat.";
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false }).then(function (cameraStream) {
+          var tracks;
+          var i;
+          if (session !== cameraPreparation) {
+            tracks = cameraStream.getTracks();
+            for (i = 0; i < tracks.length; i += 1) {
+              tracks[i].stop();
+            }
+            return;
+          }
+          tracks = cameraStream.getVideoTracks();
+          if (!tracks.length || tracks[0].readyState !== "live") {
+            tracks = cameraStream.getTracks();
+            for (i = 0; i < tracks.length; i += 1) {
+              tracks[i].stop();
+            }
+            stopCamera();
+            cameraStatus.textContent = "De camera is niet actief. Probeer opnieuw.";
+            return;
+          }
+          cameraPreparing = false;
+          prepareCameraButton.disabled = false;
+          document.getElementById("begin").disabled = false;
+          fullscreenButton.disabled = false;
+          stream = cameraStream;
+          cameraPrepared = true;
+          tracks[0].addEventListener("ended", function () {
+            if (stream === cameraStream && cameraPrepared) {
+              stopScanner();
+              stopCamera();
+              message.textContent = "De camera is onderbroken. Sluit volledig scherm af en scan opnieuw om toestemming te geven.";
+            }
+          });
+          prepareCameraButton.textContent = "Camera uitzetten";
+          cameraStatus.textContent = "Camera actief tijdens de zoektocht. De beelden worden niet opgeslagen.";
+        }, function (error) {
+          if (session === cameraPreparation) {
+            cameraPreparing = false;
+            prepareCameraButton.disabled = false;
+            document.getElementById("begin").disabled = false;
+            fullscreenButton.disabled = false;
+            cameraStatus.textContent = "Geen toegang tot de camera (" + (error.name || "onbekende fout") + "). Controleer de Safari-instellingen en probeer opnieuw.";
+          }
+        });
+      }
+
+      function stopScanner() {
         scanSession += 1;
         if (scanTimer !== null) {
           window.clearTimeout(scanTimer);
           scanTimer = null;
         }
-        if (stream) {
-          tracks = stream.getTracks();
-          for (i = 0; i < tracks.length; i += 1) {
-            tracks[i].stop();
-          }
-          stream = null;
+        if (!cameraPrepared) {
+          stopCamera();
         }
         camera.pause();
         camera.srcObject = null;
-        scanPhoto.disabled = false;
-        scanPhoto.value = "";
         scanner.className = "scanner";
       }
 
@@ -13263,6 +13341,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         if (index < gifts.length) {
           document.getElementById("next-controls").style.display = "";
         } else {
+          stopCamera();
           document.getElementById("finished").textContent = "Veel plezier met je laatste cadeau en een heerlijke Sinterklaas!";
           document.getElementById("finished").style.display = "block";
         }
@@ -13309,80 +13388,49 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         scanTimer = window.setTimeout(function () { readFrame(session); }, 200);
       }
 
-      function readPhoto() {
-        var file = scanPhoto.files && scanPhoto.files[0];
-        var session = scanSession;
-        var photo;
-        var url;
-        if (!file) {
-          return;
-        }
-        scanPhoto.value = "";
-        if (!window.URL || !window.URL.createObjectURL) {
-          scannerMessage.textContent = "Foto's lezen is niet beschikbaar op deze iPad.";
-          return;
-        }
-        try {
-          url = window.URL.createObjectURL(file);
-        } catch (error) {
-          scannerMessage.textContent = "De foto kon niet worden geopend. Probeer opnieuw.";
-          return;
-        }
-        scanPhoto.disabled = true;
-        scannerMessage.textContent = "De QR-code wordt gelezen...";
-        photo = new Image();
-        photo.onload = function () {
-          var scale;
-          var pixels;
-          var result;
-          window.URL.revokeObjectURL(url);
-          if (session !== scanSession) {
-            return;
-          }
-          scanPhoto.disabled = false;
-          try {
-            scale = Math.min(1, 1600 / Math.max(photo.width, photo.height));
-            scanCanvas.width = Math.round(photo.width * scale);
-            scanCanvas.height = Math.round(photo.height * scale);
-            scanContext.drawImage(photo, 0, 0, scanCanvas.width, scanCanvas.height);
-            pixels = scanContext.getImageData(0, 0, scanCanvas.width, scanCanvas.height);
-            result = jsQR(pixels.data, pixels.width, pixels.height);
-            if (result) {
-              handleScan(result.data);
-            } else {
-              scannerMessage.textContent = "Geen QR-code gevonden. Maak een scherpe foto van het hele kaartje en probeer opnieuw.";
-            }
-          } catch (error) {
-            scannerMessage.textContent = "De foto kon niet worden gelezen: " + error.message + ". Probeer opnieuw.";
-          }
-        };
-        photo.onerror = function () {
-          window.URL.revokeObjectURL(url);
+      function showCamera(cameraStream, session) {
+        stream = cameraStream;
+        camera.srcObject = stream;
+        camera.play().then(function () {
           if (session === scanSession) {
-            scanPhoto.disabled = false;
-            scannerMessage.textContent = "De foto kon niet worden geopend. Maak een nieuwe foto en probeer opnieuw.";
+            scannerMessage.textContent = "Richt de camera op het gevonden QR-kaartje.";
+            readFrame(session);
           }
-        };
-        photo.src = url;
+        }, function () {
+          if (session === scanSession) {
+            stopScanner();
+            stopCamera();
+            message.textContent = "De camera kon niet worden gestart. Controleer de cameratoegang en probeer opnieuw.";
+          }
+        });
       }
 
       function startScanner() {
         var session;
+        var tracks;
         startSearch();
+        if (cameraPreparing) {
+          message.textContent = "Wacht tot de cameratoestemming is bevestigd.";
+          return;
+        }
         if (!scanContext) {
           message.textContent = "De QR-scanner kon niet worden gestart: beeldverwerking is niet beschikbaar.";
           return;
         }
-        scanner.className = "scanner active";
-        session = ++scanSession;
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          camera.style.display = "none";
-          photoButton.style.display = "block";
-          scannerMessage.textContent = "Maak een duidelijke foto van de QR-code. De app leest de foto op deze iPad.";
+          message.textContent = "Live camera is hier niet beschikbaar. Open de pagina rechtstreeks in Safari.";
           return;
         }
-        camera.style.display = "";
-        photoButton.style.display = "none";
+        scanner.className = "scanner active";
+        session = ++scanSession;
+        if (cameraPrepared && stream) {
+          tracks = stream.getVideoTracks();
+          if (tracks.length && tracks[0].readyState === "live") {
+            showCamera(stream, session);
+            return;
+          }
+          stopCamera();
+        }
         scannerMessage.textContent = "Geef toestemming voor de camera en richt hem op de QR-code.";
         navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false }).then(function (cameraStream) {
           var tracks;
@@ -13394,19 +13442,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
             }
             return;
           }
-          stream = cameraStream;
-          camera.srcObject = stream;
-          camera.play().then(function () {
-            if (session === scanSession) {
-              scannerMessage.textContent = "Richt de camera op het gevonden QR-kaartje.";
-              readFrame(session);
-            }
-          }, function () {
-            if (session === scanSession) {
-              stopScanner();
-              message.textContent = "De camera kon niet worden gestart. Controleer de cameratoegang en probeer opnieuw.";
-            }
-          });
+          showCamera(cameraStream, session);
         }, function (error) {
           if (session === scanSession) {
             stopScanner();
@@ -13488,6 +13524,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
           }
           adminActive = true;
           stopScanner();
+          stopCamera();
           stopSearch();
           stopRadar();
           taps = [];
@@ -13528,6 +13565,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       editQuote.addEventListener("input", updateDraft);
       publishButton.addEventListener("click", publish);
       document.getElementById("print-cards").addEventListener("click", printCards);
+      prepareCameraButton.addEventListener("click", prepareCamera);
       document.getElementById("rewind").addEventListener("click", function () { resetProgress(false); });
       document.getElementById("reset-search").addEventListener("click", function () { resetProgress(true); });
       document.getElementById("begin").addEventListener("click", function () {
@@ -13540,7 +13578,6 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       });
       document.getElementById("scan").addEventListener("click", startScanner);
       document.getElementById("stop-scan").addEventListener("click", stopScanner);
-      scanPhoto.addEventListener("change", readPhoto);
       document.getElementById("next").addEventListener("click", function () {
         awaitingNext = false;
         document.getElementById("next-controls").style.display = "none";
@@ -13552,6 +13589,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       });
       window.addEventListener("pagehide", function () {
         stopScanner();
+        stopCamera();
         stopSearch();
         stopRadar();
       });
