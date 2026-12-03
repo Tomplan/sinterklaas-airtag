@@ -49,6 +49,8 @@
     .scanner video { display: block; width: 100%; max-width: 600px; min-height: 0; -webkit-flex: 1 1 0; flex: 1 1 0; object-fit: contain; background: #1c1c1e; }
     .scanner p { min-height: 40px; margin: 12px 0; color: #ffbf5b; }
     .scanner button { padding: 12px 24px; border: 0; border-radius: 10px; background: #3a3a3c; color: #fff; font-weight: bold; }
+    .photo-button { display: none; position: relative; margin: 12px 0; padding: 12px 24px; border-radius: 10px; background: #30d158; color: #062c10; font-weight: bold; overflow: hidden; }
+    .photo-button input { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; }
     .print-cards { display: none; }
     @media print {
       html, body { height: auto; overflow: visible; background: #fff; color: #000; }
@@ -123,6 +125,9 @@
       </label>
       <button type="button" id="print-cards">Print QR-kaartjes</button>
       <p>Leg de kaartjes op de afgedrukte plekken. Knip de plekbeschrijving van elk kaartje af, zodat Bartjan die niet ziet.</p>
+      <button type="button" id="rewind">Eén kaartje terug</button>
+      <button type="button" id="reset-search">Zoektocht opnieuw beginnen</button>
+      <p>Leg meegenomen kaartjes terug voordat je de zoektocht terugzet.</p>
       <label>GitHub-token (wordt niet opgeslagen)
         <input id="edit-token" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
       </label>
@@ -134,6 +139,9 @@
     <h2 id="scanner-title">Scan de gevonden QR-code</h2>
     <video id="camera" autoplay playsinline webkit-playsinline muted></video>
     <p id="scanner-message" role="status" aria-live="polite">Richt de camera op de QR-code.</p>
+    <label class="photo-button" id="photo-button">Maak een foto van de QR-code
+      <input id="scan-photo" type="file" accept="image/*" capture="environment">
+    </label>
     <button type="button" id="stop-scan">Annuleren</button>
   </div>
   <div class="print-cards" id="cards"></div>
@@ -12810,6 +12818,8 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       var scanner = document.getElementById("scanner");
       var scannerMessage = document.getElementById("scanner-message");
       var camera = document.getElementById("camera");
+      var photoButton = document.getElementById("photo-button");
+      var scanPhoto = document.getElementById("scan-photo");
       var scanCanvas = document.createElement("canvas");
       var scanContext = scanCanvas.getContext("2d");
       var stream = null;
@@ -12889,7 +12899,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       }
 
       function showIntro() {
-        document.getElementById("eyebrow").textContent = "Welkom Bartjan";
+        document.getElementById("eyebrow").textContent = "Welkom Bartjan - Lees luidop";
         document.getElementById("gift-title").textContent = "Op zoek naar je cadeaus";
         document.getElementById("hint").textContent = "Zoek de QR-codes in huis en scan ze met de app. Lees (of ROEP) elke boodschap luidop voor. Een juist kaartje mag je meenemen. Laat de andere liggen: die kunnen later alsnog helpen. Blijf zoeken tot je alle vier de cadeaus hebt gevonden!";
       }
@@ -13176,6 +13186,8 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         }
         camera.pause();
         camera.srcObject = null;
+        scanPhoto.disabled = false;
+        scanPhoto.value = "";
         scanner.className = "scanner";
       }
 
@@ -13205,6 +13217,19 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         }
       }
 
+      function handleScan(data) {
+        if (data === "sinterklaas-speurtocht:" + (index + 1)) {
+          showScanResult(true);
+          return true;
+        }
+        if (/^sinterklaas-speurtocht:[1-9][0-9]*$/.test(data) && Number(data.slice("sinterklaas-speurtocht:".length)) <= gifts.length) {
+          showScanResult(false);
+          return true;
+        }
+        scannerMessage.textContent = "Deze QR-code hoort niet bij de speurtocht. Scan een ander kaartje.";
+        return false;
+      }
+
       function readFrame(session) {
         var scale;
         var pixels;
@@ -13220,16 +13245,8 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
             scanContext.drawImage(camera, 0, 0, scanCanvas.width, scanCanvas.height);
             pixels = scanContext.getImageData(0, 0, scanCanvas.width, scanCanvas.height);
             result = jsQR(pixels.data, pixels.width, pixels.height);
-            if (result) {
-              if (result.data === "sinterklaas-speurtocht:" + (index + 1)) {
-                showScanResult(true);
-                return;
-              }
-              if (/^sinterklaas-speurtocht:[1-9][0-9]*$/.test(result.data) && Number(result.data.slice("sinterklaas-speurtocht:".length)) <= gifts.length) {
-                showScanResult(false);
-                return;
-              }
-              scannerMessage.textContent = "Deze QR-code hoort niet bij de speurtocht. Scan een ander kaartje.";
+            if (result && handleScan(result.data)) {
+              return;
             }
           }
         } catch (error) {
@@ -13240,16 +13257,81 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         scanTimer = window.setTimeout(function () { readFrame(session); }, 200);
       }
 
+      function readPhoto() {
+        var file = scanPhoto.files && scanPhoto.files[0];
+        var session = scanSession;
+        var photo;
+        var url;
+        if (!file) {
+          return;
+        }
+        scanPhoto.value = "";
+        if (!window.URL || !window.URL.createObjectURL) {
+          scannerMessage.textContent = "Foto's lezen is niet beschikbaar op deze iPad.";
+          return;
+        }
+        try {
+          url = window.URL.createObjectURL(file);
+        } catch (error) {
+          scannerMessage.textContent = "De foto kon niet worden geopend. Probeer opnieuw.";
+          return;
+        }
+        scanPhoto.disabled = true;
+        scannerMessage.textContent = "De QR-code wordt gelezen...";
+        photo = new Image();
+        photo.onload = function () {
+          var scale;
+          var pixels;
+          var result;
+          window.URL.revokeObjectURL(url);
+          if (session !== scanSession) {
+            return;
+          }
+          scanPhoto.disabled = false;
+          try {
+            scale = Math.min(1, 1600 / Math.max(photo.width, photo.height));
+            scanCanvas.width = Math.round(photo.width * scale);
+            scanCanvas.height = Math.round(photo.height * scale);
+            scanContext.drawImage(photo, 0, 0, scanCanvas.width, scanCanvas.height);
+            pixels = scanContext.getImageData(0, 0, scanCanvas.width, scanCanvas.height);
+            result = jsQR(pixels.data, pixels.width, pixels.height);
+            if (result) {
+              handleScan(result.data);
+            } else {
+              scannerMessage.textContent = "Geen QR-code gevonden. Maak een scherpe foto van het hele kaartje en probeer opnieuw.";
+            }
+          } catch (error) {
+            scannerMessage.textContent = "De foto kon niet worden gelezen: " + error.message + ". Probeer opnieuw.";
+          }
+        };
+        photo.onerror = function () {
+          window.URL.revokeObjectURL(url);
+          if (session === scanSession) {
+            scanPhoto.disabled = false;
+            scannerMessage.textContent = "De foto kon niet worden geopend. Maak een nieuwe foto en probeer opnieuw.";
+          }
+        };
+        photo.src = url;
+      }
+
       function startScanner() {
         var session;
         startSearch();
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !scanContext) {
-          message.textContent = "Deze Safari-versie ondersteunt de QR-scanner niet. Probeer een nieuwere iPad of Safari.";
+        if (!scanContext) {
+          message.textContent = "De QR-scanner kon niet worden gestart: beeldverwerking is niet beschikbaar.";
           return;
         }
         scanner.className = "scanner active";
-        scannerMessage.textContent = "Geef toestemming voor de camera en richt hem op de QR-code.";
         session = ++scanSession;
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          camera.style.display = "none";
+          photoButton.style.display = "block";
+          scannerMessage.textContent = "Maak een duidelijke foto van de QR-code. De app leest de foto op deze iPad.";
+          return;
+        }
+        camera.style.display = "";
+        photoButton.style.display = "none";
+        scannerMessage.textContent = "Geef toestemming voor de camera en richt hem op de QR-code.";
         navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false }).then(function (cameraStream) {
           var tracks;
           var i;
@@ -13306,6 +13388,30 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         }
         window.print();
       }
+
+      function resetProgress(all) {
+        if (publishing) {
+          editMessage.textContent = "Wacht tot het publiceren klaar is.";
+          return;
+        }
+        if (!all && index === 0) {
+          editMessage.textContent = "Er is nog geen kaartje om terug te zetten.";
+          return;
+        }
+        if (!window.confirm(all ? "De hele zoektocht opnieuw beginnen? Leg alle meegenomen kaartjes terug." : "Eén kaartje terugzetten? Leg het laatst meegenomen kaartje terug.")) {
+          return;
+        }
+        index = all ? 0 : index - 1;
+        started = !all;
+        awaitingNext = false;
+        document.getElementById("begin-controls").style.display = all ? "" : "none";
+        scanControls.style.display = all ? "none" : "";
+        document.getElementById("next-controls").style.display = "none";
+        document.getElementById("finished").style.display = "none";
+        message.textContent = "";
+        editMessage.textContent = all ? "De zoektocht staat weer aan het begin." : "Het vorige kaartje kan opnieuw worden gescand.";
+      }
+
       image.onload = function () { positionMarker(true); };
       image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(placeholder);
       window.addEventListener("resize", sizeApp);
@@ -13362,6 +13468,8 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       editQuote.addEventListener("input", updateDraft);
       publishButton.addEventListener("click", publish);
       document.getElementById("print-cards").addEventListener("click", printCards);
+      document.getElementById("rewind").addEventListener("click", function () { resetProgress(false); });
+      document.getElementById("reset-search").addEventListener("click", function () { resetProgress(true); });
       document.getElementById("begin").addEventListener("click", function () {
         started = true;
         document.getElementById("begin-controls").style.display = "none";
@@ -13372,6 +13480,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       });
       document.getElementById("scan").addEventListener("click", startScanner);
       document.getElementById("stop-scan").addEventListener("click", stopScanner);
+      scanPhoto.addEventListener("change", readPhoto);
       document.getElementById("next").addEventListener("click", function () {
         awaitingNext = false;
         document.getElementById("next-controls").style.display = "none";
