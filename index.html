@@ -107,6 +107,7 @@
       .panel .message:empty { display: none; }
       .panel .hint, .scanner p { font-size: 20px; }
       .panel .controls button { font-size: 17px; }
+      .scanner video { position: absolute; top: 50%; left: 50%; -webkit-transform: translate(-50%, -50%) rotate(-90deg); transform: translate(-50%, -50%) rotate(-90deg); }
     }
     @media (orientation: portrait) and (max-width: 430px) {
       .map { max-height: calc(60vw - 12px); margin-right: 10px; margin-left: 10px; }
@@ -12974,6 +12975,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       }
 
       function sizeScanner() {
+        var mapRect;
         function matchBounds(target, source) {
           var rect = source.getBoundingClientRect();
           target.style.left = rect.left + "px";
@@ -12984,6 +12986,9 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         matchBounds(scannerHeader, document.querySelector(".status"));
         matchBounds(scannerCamera, map);
         matchBounds(scannerPanel, panel);
+        mapRect = map.getBoundingClientRect();
+        camera.style.width = window.innerHeight >= window.innerWidth ? mapRect.height + "px" : "";
+        camera.style.height = window.innerHeight >= window.innerWidth ? mapRect.width + "px" : "";
       }
 
       function fullscreenError() {
