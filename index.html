@@ -101,6 +101,7 @@
       <p class="hint" id="hint"></p>
       <div class="controls" id="begin-controls">
         <button type="button" id="begin">Start de zoekactie</button>
+        <button type="button" id="fullscreen">Volledig scherm</button>
       </div>
       <div class="controls" id="scan-controls" style="display:none">
         <button type="button" id="scan">Scan QR-code</button>
@@ -12814,6 +12815,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       var radar = document.getElementById("radar");
       var admin = document.getElementById("admin");
       var message = document.getElementById("message");
+      var fullscreenButton = document.getElementById("fullscreen");
       var scanControls = document.getElementById("scan-controls");
       var scanner = document.getElementById("scanner");
       var scannerMessage = document.getElementById("scanner-message");
@@ -12849,6 +12851,29 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       function sizeApp() {
         app.style.height = window.innerHeight + "px";
         positionMarker(true);
+      }
+
+      function fullscreenError() {
+        message.textContent = "Volledig scherm kon niet worden geopend. Controleer in Instellingen → Safari → Geavanceerd → Experimental Features of Fullscreen API aanstaat.";
+      }
+
+      function openFullscreen() {
+        var element = document.documentElement;
+        var request = element.requestFullscreen || element.webkitRequestFullscreen || element.webkitRequestFullScreen;
+        var result;
+        message.textContent = "";
+        if (!request) {
+          fullscreenError();
+          return;
+        }
+        try {
+          result = request.call(element);
+          if (result && typeof result.then === "function") {
+            result.then(null, fullscreenError);
+          }
+        } catch (error) {
+          fullscreenError();
+        }
       }
 
       function positionMarker(direct) {
@@ -13414,6 +13439,12 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 
       image.onload = function () { positionMarker(true); };
       image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(placeholder);
+      if (window.navigator.standalone) {
+        fullscreenButton.style.display = "none";
+      }
+      fullscreenButton.addEventListener("click", openFullscreen);
+      document.addEventListener("fullscreenerror", fullscreenError);
+      document.addEventListener("webkitfullscreenerror", fullscreenError);
       window.addEventListener("resize", sizeApp);
       window.addEventListener("orientationchange", function () { window.setTimeout(sizeApp, 300); });
       document.getElementById("brand").addEventListener("click", function () {
