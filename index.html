@@ -83,8 +83,11 @@
     }
     @media (orientation: portrait) {
       .app { -webkit-justify-content: center; justify-content: center; padding-top: 32px; padding-bottom: 32px; }
-      .map { -webkit-flex: 0 1 70vw; flex: 0 1 70vw; max-height: 70vw; }
+      .map { -webkit-flex: 0 1 70vw; flex: 0 1 70vw; max-height: calc(70vw - 22.4px); margin: 0 16px; border-radius: 20px; background: #141416; }
       .panel { margin-top: 0; }
+    }
+    @media (orientation: portrait) and (max-width: 430px) {
+      .map { max-height: calc(70vw - 14px); margin-right: 10px; margin-left: 10px; }
     }
     @media (orientation: landscape) and (min-width: 700px) {
       .panel { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; min-height: 34%; }
