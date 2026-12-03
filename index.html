@@ -12816,17 +12816,17 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
      */
     var gifts = /* BEGIN GIFTS */[
       {"location":"Garage, bij de deur","hint":"Misschien moet ik eens kijken waar de auto staat.","quote":"Goed zo, de eerste QR-code gevonden! Een cadeau zie ik nog niet. Misschien moet ik op een andere verdieping verder zoeken!"},
-      {"location":"Noahs kamer, eerste verdieping","hint":"Op de eerste verdieping heeft Noah een eigen plekje.","quote":"Een aanwijzing! Mijn eerste cadeau ligt onder Timons hoofdkussen. Daar ga ik kijken!"},
-      {"location":"Timons kamer, onder zijn hoofdkussen: cadeau 1 en QR-code samen","hint":"Waar legt Timon zijn hoofd als hij gaat slapen?","quote":"Cadeau één gevonden! Maar ik ben nog niet klaar. Verder zoeken maar!"},
-      {"location":"Bijkeuken, gelijkvloers","hint":"Misschien vind ik iets in de buurt van de keuken.","quote":"Hier ligt geen cadeau, maar ik ben op het goede spoor. Misschien moet ik weer eens helemaal naar boven!"},
-      {"location":"Logeerkamer, tweede verdieping","hint":"Waar zouden de gasten kunnen slapen?","quote":"Een aanwijzing! Cadeau twee ligt op de eerste verdieping, achter een doos in het berghok."},
-      {"location":"Berghok, eerste verdieping, achter een doos: cadeau 2 en QR-code samen","hint":"Ik moet zoeken waar spullen worden opgeborgen. Zou er iets achter staan?","quote":"Cadeau twee gevonden! En het zat niet eens in mijn broekzak. Ik zoek verder!"},
+      {"location":"Noahs kamer, eerste verdieping","hint":"Op de eerste verdieping in één van de slaapkamers misschien?","quote":"Een aanwijzing! Waar legt Timon zijn hoofd als hij gaat slapen? Daar ga ik kijken!"},
+      {"location":"Timons kamer, onder zijn hoofdkussen: cadeau 1 en QR-code samen","hint":"Mijn eerste cadeau ligt onder Timons hoofdkussen!","quote":"Cadeau één gevonden! Maar ik ben nog niet klaar. Verder zoeken maar!"},
+      {"location":"Bijkeuken, gelijkvloers","hint":"Misschien vind ik iets in de buurt van de keuken en de garage!","quote":"Hier ligt geen cadeau, maar ik ben op het goede spoor. Misschien moet ik het weer eens wat hoger gaan zoeken!"},
+      {"location":"Logeerkamer, tweede verdieping","hint":"Waar zouden de gasten kunnen slapen?","quote":"Een aanwijzing! Cadeau twee ligt op de eerste verdieping, waar spullen worden opgeborgen."},
+      {"location":"Berghok, eerste verdieping, achter een doos: cadeau 2 en QR-code samen","hint":"Ik moet zoeken achter een doos in het berghok. Zou er iets achter staan?","quote":"Cadeau twee gevonden! Joepie. Ik zoek verder!"},
       {"location":"Toilet, tweede verdieping","hint":"Ik zoek een klein kamertje helemaal boven.","quote":"Nog geen cadeau, maar wel de juiste QR-code! Ik probeer het nu weer eens beneden."},
-      {"location":"Keuken, gelijkvloers","hint":"Waar wordt het eten klaargemaakt?","quote":"Een aanwijzing! Cadeau drie ligt in de logeerkamer op de tweede verdieping, onder het bed."},
-      {"location":"Logeerkamer, tweede verdieping, onder het bed: cadeau 3 en QR-code samen","hint":"In de logeerkamer moet ik misschien wat lager zoeken.","quote":"Cadeau drie gevonden! Er is nog één cadeau te gaan, dus ik blijf zoeken!"},
+      {"location":"Keuken, gelijkvloers","hint":"Waar wordt het eten klaargemaakt?","quote":"Een aanwijzing! In de logeerkamer moet ik misschien wat lager zoeken."},
+      {"location":"Logeerkamer, tweede verdieping, onder het bed: cadeau 3 en QR-code samen","hint":"Cadeau drie ligt in de logeerkamer op de tweede verdieping, onder het bed.","quote":"Cadeau drie gevonden! Er is nog één cadeau te gaan, dus ik blijf zoeken!"},
       {"location":"Toilet, eerste verdieping","hint":"Op de eerste verdieping is een klein kamertje dat iedereen weleens nodig heeft.","quote":"Goed zo, ik ben weer een stap verder. Zou ik beneden meer geluk hebben?"},
       {"location":"Garage, op een andere plek dan kaartje 1","hint":"Waar begon mijn zoektocht ook alweer? Misschien ligt daar nog iets.","quote":"Het laatste signaal komt van de plek waar ik aan deze zoektocht begon. Terug naar de bank!"},
-      {"location":"In Bartjans broekzak: laatste QR-code","hint":"Misschien is wat ik zoek wel dichterbij dan ik denk!","quote":"Die QR-code zat al die tijd in mijn broekzak! Het laatste cadeau ligt in de koelkast. Ik ga het halen!"}
+      {"location":"In Bartjans broekzak: laatste QR-code","hint":"Misschien is wat ik zoek wel dichterbij dan ik denk!","quote":"Die QR-code zat al die tijd in mijn broekzak! HAHAHA!\nHet laatste cadeau ligt in de koelkast. Ik ga het halen!"}
     ]/* END GIFTS */;
 
     (function () {
@@ -12973,7 +12973,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       function showIntro() {
         document.getElementById("eyebrow").textContent = "Welkom Bartjan - Lees luidop";
         document.getElementById("gift-title").textContent = "Op zoek naar je cadeaus";
-        document.getElementById("hint").textContent = "Zoek de QR-codes in huis en scan ze met de app. Luister goed naar het piepje en kijk af en toe naar het kruisje: misschien helpen ze je de kaartjes te vinden! Lees (of ROEP) elke boodschap luidop voor zodat iedereen je kan horen. Een juist kaartje mag je meenemen. Laat de andere liggen: die kunnen later alsnog helpen. Blijf zoeken tot je alle vier de cadeaus hebt gevonden!";
+        document.getElementById("hint").textContent = "Zoek de QR-codes in huis en scan ze met de app. De losse kaartjes liggen in het zicht. Zoek niet onder of achter spullen, tenzij een aanwijzing je daarheen stuurt. Luister goed naar het piepje en kijk af en toe naar het kruisje: misschien helpen ze je de kaartjes te vinden! Lees (of ROEP) elke boodschap luidop voor zodat iedereen je kan horen. Een juist kaartje mag je meenemen. Laat de andere liggen: die kunnen later alsnog helpen. Blijf zoeken tot je alle vier de cadeaus hebt gevonden!";
       }
 
       function showSearch() {
