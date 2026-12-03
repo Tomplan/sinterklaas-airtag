@@ -13240,14 +13240,13 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
           }
         }
         prepareCameraButton.textContent = "Camera voorbereiden";
+        prepareCameraButton.style.display = "";
         cameraStatus.textContent = "";
       }
 
       function prepareCamera() {
         var session;
         if (cameraPrepared) {
-          stopCamera();
-          cameraStatus.textContent = "De camera is uit.";
           return;
         }
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -13293,8 +13292,9 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
               message.textContent = "De camera is onderbroken. Sluit volledig scherm af en scan opnieuw om toestemming te geven.";
             }
           });
-          prepareCameraButton.textContent = "Camera uitzetten";
-          cameraStatus.textContent = "Camera actief tijdens de zoektocht. De beelden worden niet opgeslagen.";
+          prepareCameraButton.style.display = "none";
+          cameraStatus.textContent = "";
+          positionMarker(true);
         }, function (error) {
           if (session === cameraPreparation) {
             cameraPreparing = false;
