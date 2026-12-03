@@ -28,6 +28,17 @@
     .radar.direct { -webkit-transition: none; transition: none; }
     .radar:after { position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: rgba(48, 209, 88, .35); content: ""; -webkit-animation: pulse 2s ease-out infinite; animation: pulse 2s ease-out infinite; }
     .map-actions { position: absolute; z-index: 2; right: 16px; bottom: 10px; }
+    .startup { display: none; position: fixed; z-index: 2; top: 0; right: 0; bottom: 0; left: 0; padding: 20px; overflow-y: auto; text-align: center; pointer-events: none; }
+    .startup.active { display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; -webkit-align-items: center; align-items: center; }
+    .startup-box { width: 100%; max-width: 440px; margin: auto 0; padding: 24px; border-radius: 20px; background: #101012; pointer-events: auto; }
+    .startup-box h1 { margin-bottom: 16px; }
+    .startup-box p { color: #c7c7cc; line-height: 1.4; }
+    .startup-box .message { color: #ff9f0a; }
+    .startup-box .controls { -webkit-justify-content: center; justify-content: center; }
+    .startup-box button:disabled { opacity: .5; }
+    .launch-button { -webkit-flex: none; flex: none; width: 240px; height: 240px; max-width: 70vw; max-height: 70vw; margin-top: auto; padding: 0; border: 2px solid #30d158; border-radius: 50%; background: #101012; color: #30d158; cursor: pointer; pointer-events: auto; }
+    .launch-button svg { display: block; width: 100%; height: 100%; }
+    .launch-label { display: block; margin-top: 20px; margin-bottom: auto; color: #fff; font-size: 24px; font-weight: bold; }
     .panel { -webkit-flex: none; flex: none; max-height: 65%; overflow-y: auto; margin: 12px 16px 16px; padding: 20px; border-radius: 20px; background: #101012; -webkit-overflow-scrolling: touch; }
     .eyebrow { margin: 0 0 5px; color: #30d158; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
     h1 { margin: 0 0 8px; font-size: 24px; line-height: 1.15; }
@@ -127,25 +138,45 @@
     <header class="status">
       <button type="button" class="brand" id="brand"><span class="status-dot"></span><span>Airtag XL - PRO</span></button>
     </header>
-    <main class="map" id="map" aria-label="Illustratie van het zoeksignaal">
+    <section class="startup active" id="setup" aria-labelledby="setup-title">
+      <div class="startup-box">
+        <h1 id="setup-title">Voorbereiden</h1>
+        <p>Bereid eerst de camera voor en zet daarna volledig scherm aan.</p>
+        <div id="setup-controls">
+          <div class="controls" id="camera-controls">
+            <button type="button" id="prepare-camera">Camera voorbereiden</button>
+          </div>
+          <div class="controls">
+            <button type="button" id="fullscreen">Volledig scherm</button>
+          </div>
+        </div>
+        <p class="message" id="message" role="status" aria-live="polite"></p>
+        <p class="camera-status" id="camera-status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+    <section class="startup" id="launch">
+      <button type="button" class="launch-button" id="launch-button" aria-label="Druk hier om te starten!">
+        <svg viewBox="0 0 240 240" aria-hidden="true">
+          <circle cx="120" cy="120" r="95" fill="none" stroke="#313c32" stroke-width="2"/>
+          <circle cx="120" cy="120" r="65" fill="none" stroke="#313c32" stroke-width="2"/>
+          <circle cx="120" cy="120" r="35" fill="none" stroke="#313c32" stroke-width="2"/>
+          <path d="M110 110l20 20m0-20l-20 20" fill="none" stroke="#30d158" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <span class="launch-label">Druk hier om te starten!</span>
+    </section>
+    <main class="map" id="map" aria-label="Illustratie van het zoeksignaal" style="display:none">
       <img id="floorplan" alt="">
       <span class="radar" id="radar" aria-hidden="true">×</span>
-      <div class="map-actions">
-        <div class="controls" id="camera-controls">
-          <button type="button" id="prepare-camera">Camera voorbereiden</button>
-        </div>
-        <div class="controls">
-          <button type="button" id="fullscreen">Volledig scherm</button>
-        </div>
-      </div>
+      <div class="map-actions" id="map-actions"></div>
     </main>
-    <section class="panel" aria-labelledby="gift-title">
+    <section class="panel" aria-labelledby="gift-title" style="display:none">
       <div class="panel-copy">
         <p class="eyebrow" id="eyebrow">Zoek het signaal</p>
         <h1 id="gift-title"></h1>
         <p class="hint" id="hint"></p>
       </div>
-      <div class="panel-actions">
+      <div class="panel-actions" id="panel-actions">
         <div class="controls" id="begin-controls">
           <button type="button" id="begin">Start de zoekactie</button>
         </div>
@@ -155,8 +186,6 @@
         <div class="controls" id="next-controls" style="display:none">
           <button type="button" id="next">Verder zoeken</button>
         </div>
-        <p class="message" id="message" role="status" aria-live="polite"></p>
-        <p class="camera-status" id="camera-status" role="status" aria-live="polite"></p>
         <div class="finished" id="finished" role="status"></div>
       </div>
     </section>
@@ -12857,6 +12886,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       var wrongScans = 0;
       var lastScannedCard = null;
       var started = false;
+      var startupPhase = "setup";
       var awaitingNext = false;
       var adminActive = false;
       var taps = [];
@@ -12867,6 +12897,11 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       var image = document.getElementById("floorplan");
       var radar = document.getElementById("radar");
       var admin = document.getElementById("admin");
+      var setup = document.getElementById("setup");
+      var launch = document.getElementById("launch");
+      var setupControls = document.getElementById("setup-controls");
+      var mapActions = document.getElementById("map-actions");
+      var panelActions = document.getElementById("panel-actions");
       var message = document.getElementById("message");
       var fullscreenButton = document.getElementById("fullscreen");
       var scannerFullscreenButton = document.getElementById("scanner-fullscreen");
@@ -12909,6 +12944,27 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       var radarAngle = 0;
       var placeholder = '<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="700" viewBox="0 0 1000 700"><rect width="1000" height="700" fill="#101012"/><circle cx="500" cy="350" r="220" fill="none" stroke="#313c32" stroke-width="3"/><circle cx="500" cy="350" r="150" fill="none" stroke="#313c32" stroke-width="3"/><circle cx="500" cy="350" r="80" fill="none" stroke="#313c32" stroke-width="3"/></svg>';
 
+      function fullscreenActive() {
+        return !!(document.fullscreenElement || document.webkitFullscreenElement || document.webkitCurrentFullScreenElement || document.webkitIsFullScreen || window.navigator.standalone);
+      }
+
+      function updateStartup() {
+        if (startupPhase !== "intro") {
+          if (cameraPrepared && fullscreenActive()) {
+            startupPhase = "launch";
+          } else {
+            startupPhase = "setup";
+          }
+        }
+        setup.className = !adminActive && startupPhase === "setup" ? "startup active" : "startup";
+        launch.className = !adminActive && startupPhase === "launch" ? "startup active" : "startup";
+        map.style.display = "";
+        panel.style.display = adminActive ? "none" : "";
+        map.style.visibility = !adminActive && startupPhase !== "intro" ? "hidden" : "";
+        panel.style.visibility = !adminActive && startupPhase !== "intro" ? "hidden" : "";
+        fullscreenButton.disabled = cameraPreparing || (startupPhase !== "intro" && !cameraPrepared);
+      }
+
       function sizeApp() {
         app.style.height = window.innerHeight + "px";
         positionMarker(true);
@@ -12940,6 +12996,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         app.className = active ? "app fullscreen-active" : "app";
         fullscreenButton.style.display = active || window.navigator.standalone ? "none" : "";
         scannerFullscreenButton.style.display = fullscreenButton.style.display;
+        updateStartup();
         sizeApp();
       }
 
@@ -13290,6 +13347,23 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         }
       }
 
+      function playIntroJingle() {
+        prepareAudio(function (ready) {
+          if (!ready) {
+            message.textContent = "Het introductiegeluid is niet beschikbaar. Controleer het geluid van de iPad.";
+            return;
+          }
+          try {
+            tone(523, 523, 0, 0.13, 0.08, "sine");
+            tone(659, 659, 0.15, 0.13, 0.08, "sine");
+            tone(784, 784, 0.30, 0.13, 0.08, "sine");
+            tone(1047, 1047, 0.45, 0.3, 0.08, "sine");
+          } catch (error) {
+            message.textContent = "Het introductiegeluid kon niet worden afgespeeld. Controleer het geluid van de iPad.";
+          }
+        });
+      }
+
       function stopCamera() {
         var tracks;
         var i;
@@ -13310,6 +13384,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         prepareCameraButton.textContent = "Camera voorbereiden";
         prepareCameraButton.style.display = "";
         cameraStatus.textContent = "";
+        updateStartup();
       }
 
       function prepareCamera() {
@@ -13357,11 +13432,12 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
             if (stream === cameraStream && cameraPrepared) {
               stopScanner();
               stopCamera();
-              message.textContent = "De camera is onderbroken. Sluit volledig scherm af en scan opnieuw om toestemming te geven.";
+              message.textContent = startupPhase === "setup" ? "De camera is onderbroken. Sluit zo nodig volledig scherm af en bereid de camera opnieuw voor." : "De camera is onderbroken. Sluit volledig scherm af en scan opnieuw om toestemming te geven.";
             }
           });
           prepareCameraButton.style.display = "none";
           cameraStatus.textContent = "";
+          updateStartup();
           positionMarker(true);
         }, function (error) {
           if (session === cameraPreparation) {
@@ -13370,6 +13446,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
             document.getElementById("begin").disabled = false;
             fullscreenButton.disabled = false;
             cameraStatus.textContent = "Geen toegang tot de camera (" + (error.name || "onbekende fout") + "). Controleer de Safari-instellingen en probeer opnieuw.";
+            updateStartup();
           }
         });
       }
@@ -13630,7 +13707,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         admin.className = "admin";
         editToken.value = "";
         editor.className = "editor";
-        panel.style.display = "";
+        updateStartup();
         if (!started) {
           showIntro();
         } else if (index < gifts.length && !awaitingNext) {
@@ -13654,6 +13731,15 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       prepareCameraButton.addEventListener("click", prepareCamera);
       document.getElementById("rewind").addEventListener("click", function () { resetProgress(false); });
       document.getElementById("reset-search").addEventListener("click", function () { resetProgress(true); });
+      document.getElementById("launch-button").addEventListener("click", function () {
+        startupPhase = "intro";
+        mapActions.appendChild(setupControls);
+        panelActions.appendChild(message);
+        panelActions.appendChild(cameraStatus);
+        updateStartup();
+        sizeApp();
+        playIntroJingle();
+      });
       document.getElementById("begin").addEventListener("click", function () {
         started = true;
         document.getElementById("begin-controls").style.display = "none";
@@ -13691,6 +13777,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       });
       sizeApp();
       showIntro();
+      updateStartup();
     }());
   </script>
 </body>
