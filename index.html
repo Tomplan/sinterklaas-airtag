@@ -92,6 +92,7 @@
       .panel { display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; height: 60%; margin-top: 8px; }
       .panel-copy, .panel-actions { -webkit-flex: none; flex: none; }
       .panel-actions { display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; margin-top: auto; }
+      .panel .message:empty { display: none; }
       .panel .hint, .scanner p { font-size: 20px; }
       .panel .controls button { font-size: 17px; }
     }
@@ -136,11 +137,14 @@
         <p class="hint" id="hint"></p>
       </div>
       <div class="panel-actions">
+        <div class="controls" id="camera-controls">
+          <button type="button" id="prepare-camera">Camera voorbereiden</button>
+        </div>
         <div class="controls">
           <button type="button" id="fullscreen">Volledig scherm</button>
         </div>
-        <div class="controls" id="camera-controls">
-          <button type="button" id="prepare-camera">Camera voorbereiden</button>
+        <div class="controls" id="begin-controls">
+          <button type="button" id="begin">Start de zoekactie</button>
         </div>
         <div class="controls" id="scan-controls" style="display:none">
           <button type="button" id="scan">Scan QR-code</button>
@@ -151,9 +155,6 @@
         <p class="message" id="message" role="status" aria-live="polite"></p>
         <p class="camera-status" id="camera-status" role="status" aria-live="polite"></p>
         <div class="finished" id="finished" role="status"></div>
-        <div class="controls" id="begin-controls">
-          <button type="button" id="begin">Start de zoekactie</button>
-        </div>
       </div>
     </section>
     <section class="editor" id="editor" aria-labelledby="editor-title">
