@@ -80,11 +80,16 @@
       .controls button { padding: 0 12px; }
     }
     @media (orientation: landscape) and (min-width: 700px) {
-      .panel { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+      .panel { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; min-height: 34%; }
       .panel-copy { -webkit-flex: 1 1 0; flex: 1 1 0; min-width: 0; }
-      .panel-copy .hint { margin-bottom: 0; }
+      .panel-copy .eyebrow { font-size: 13px; }
+      .panel-copy h1 { font-size: 25px; }
+      .panel-copy .hint { margin-bottom: 0; font-size: 18px; }
       .panel-actions { -webkit-flex: 0 0 320px; flex: 0 0 320px; margin-left: 16px; }
-      .panel-actions .controls button { padding: 0 12px; font-size: 15px; }
+      .panel-actions .controls button { padding: 0 16px; font-size: 16px; }
+    }
+    @media (orientation: landscape) and (min-width: 700px) and (max-width: 900px) {
+      .panel-actions { -webkit-flex-basis: 220px; flex-basis: 220px; }
     }
     @media (prefers-reduced-motion: reduce) {
       .status-dot, .radar:after { -webkit-animation: none; animation: none; }
