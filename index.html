@@ -208,7 +208,7 @@
       <button type="button" id="print-cards">Print QR-kaartjes</button>
       <p>Leg de kaartjes op de afgedrukte plekken. Knip de plekbeschrijving van elk kaartje af, zodat Bartjan die niet ziet.</p>
       <button type="button" id="rewind">Eén kaartje terug</button>
-      <button type="button" id="reset-search">Zoektocht opnieuw beginnen</button>
+      <button type="button" id="reset-search">App opnieuw opstarten</button>
       <p>Leg meegenomen kaartjes terug voordat je de zoektocht terugzet.</p>
       <label>GitHub-token (wordt niet opgeslagen)
         <input id="edit-token" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
@@ -13639,30 +13639,91 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         window.print();
       }
 
-      function resetProgress(all) {
+      function rewindProgress() {
         if (publishing) {
           editMessage.textContent = "Wacht tot het publiceren klaar is.";
           return;
         }
-        if (!all && index === 0) {
+        if (index === 0) {
           editMessage.textContent = "Er is nog geen kaartje om terug te zetten.";
           return;
         }
-        if (!window.confirm(all ? "De hele zoektocht opnieuw beginnen? Leg alle meegenomen kaartjes terug." : "Eén kaartje terugzetten? Leg het laatst meegenomen kaartje terug.")) {
+        if (!window.confirm("Eén kaartje terugzetten? Leg het laatst meegenomen kaartje terug.")) {
           return;
         }
-        index = all ? 0 : index - 1;
+        index -= 1;
         wrongScans = 0;
         lastScannedCard = null;
-        started = !all;
+        started = true;
         awaitingNext = false;
-        document.getElementById("begin-controls").style.display = all ? "" : "none";
-        document.getElementById("camera-controls").style.display = all ? "" : "none";
-        scanControls.style.display = all ? "none" : "";
+        document.getElementById("begin-controls").style.display = "none";
+        document.getElementById("camera-controls").style.display = "none";
+        scanControls.style.display = "";
         document.getElementById("next-controls").style.display = "none";
         document.getElementById("finished").style.display = "none";
         message.textContent = "";
-        editMessage.textContent = all ? "De zoektocht staat weer aan het begin." : "Het vorige kaartje kan opnieuw worden gescand.";
+        editMessage.textContent = "Het vorige kaartje kan opnieuw worden gescand.";
+      }
+
+      function restartApp() {
+        var exitFullscreen;
+        var result;
+        var confirmation = "De app opnieuw opstarten en de hele zoektocht terugzetten? Leg alle meegenomen kaartjes terug.";
+        if (publishing) {
+          editMessage.textContent = "Wacht tot het publiceren klaar is.";
+          return;
+        }
+        updateDraft();
+        if (JSON.stringify(draft) !== JSON.stringify(gifts)) {
+          confirmation += " Niet-gepubliceerde wijzigingen gaan verloren.";
+        }
+        if (!window.confirm(confirmation)) {
+          return;
+        }
+        stopScanner();
+        stopCamera();
+        stopSearch();
+        stopRadar();
+        index = 0;
+        wrongScans = 0;
+        lastScannedCard = null;
+        started = false;
+        awaitingNext = false;
+        startupPhase = "setup";
+        adminActive = false;
+        taps = [];
+        admin.className = "admin";
+        editor.className = "editor";
+        editToken.value = "";
+        document.getElementById("begin-controls").style.display = "";
+        document.getElementById("camera-controls").style.display = "";
+        scanControls.style.display = "none";
+        document.getElementById("next-controls").style.display = "none";
+        document.getElementById("finished").style.display = "none";
+        setup.querySelector(".startup-box").appendChild(setupControls);
+        setup.querySelector(".startup-box").appendChild(message);
+        setup.querySelector(".startup-box").appendChild(cameraStatus);
+        message.textContent = "";
+        showIntro();
+        updateStartup();
+        sizeApp();
+        if (fullscreenActive() && !window.navigator.standalone) {
+          exitFullscreen = document.exitFullscreen || document.webkitExitFullscreen || document.webkitCancelFullScreen;
+          if (!exitFullscreen) {
+            message.textContent = "Sluit volledig scherm af met het kruisje voordat je de camera voorbereidt.";
+            return;
+          }
+          try {
+            result = exitFullscreen.call(document);
+            if (result && typeof result.then === "function") {
+              result.then(null, function () {
+                message.textContent = "Sluit volledig scherm af met het kruisje voordat je de camera voorbereidt.";
+              });
+            }
+          } catch (error) {
+            message.textContent = "Sluit volledig scherm af met het kruisje voordat je de camera voorbereidt.";
+          }
+        }
       }
 
       image.onload = function () { positionMarker(true); };
@@ -13734,8 +13795,8 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       publishButton.addEventListener("click", publish);
       document.getElementById("print-cards").addEventListener("click", printCards);
       prepareCameraButton.addEventListener("click", prepareCamera);
-      document.getElementById("rewind").addEventListener("click", function () { resetProgress(false); });
-      document.getElementById("reset-search").addEventListener("click", function () { resetProgress(true); });
+      document.getElementById("rewind").addEventListener("click", rewindProgress);
+      document.getElementById("reset-search").addEventListener("click", restartApp);
       document.getElementById("launch-button").addEventListener("click", function () {
         startupPhase = "intro";
         mapActions.appendChild(setupControls);
