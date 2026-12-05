@@ -58,6 +58,7 @@
     .editor p { margin: 6px 0 10px; color: #c7c7cc; font-size: 13px; line-height: 1.35; }
     .editor label { display: block; margin-top: 10px; color: #c7c7cc; font-size: 13px; }
     .editor input, .editor select, .editor textarea { display: block; width: 100%; margin-top: 4px; padding: 9px; border: 1px solid #48484a; border-radius: 8px; background: #2c2c2e; color: #fff; font-size: 16px; }
+    .editor input[type="checkbox"] { display: inline-block; width: auto; margin: 0 6px 0 0; }
     .editor textarea { min-height: 60px; resize: vertical; }
     .editor button { margin-top: 12px; padding: 11px 16px; border: 0; border-radius: 9px; background: #30d158; color: #062c10; font-weight: bold; cursor: pointer; }
     .editor button:disabled { opacity: .5; }
@@ -199,6 +200,7 @@
       <label>Verstopplek (alleen op de afdruk)
         <input id="edit-location" type="text" maxlength="200">
       </label>
+      <label><input id="edit-has-gift" type="checkbox">Bij dit kaartje ligt een cadeau</label>
       <label>Hint na drie verkeerde kaartjes
         <textarea id="edit-hint" maxlength="500"></textarea>
       </label>
@@ -12881,7 +12883,8 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   {
     "location": "Timons kamer, onder zijn hoofdkussen: cadeau 1 en QR-code samen",
     "hint": "Mijn eerste cadeau ligt onder Timons hoofdkussen!",
-    "quote": "Cadeau één gevonden! Maar ik ben nog niet klaar. Verder zoeken maar!"
+    "quote": "Cadeau één gevonden! Maar ik ben nog niet klaar. Ik zoek daarna verder!",
+    "hasGift": true
   },
   {
     "location": "Bijkeuken, gelijkvloers",
@@ -12896,7 +12899,8 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   {
     "location": "Berghok, eerste verdieping, achter een doos: cadeau 2 en QR-code samen",
     "hint": "Ik moet zoeken achter een doos in het berghok. Zou er iets achter staan?",
-    "quote": "Cadeau twee gevonden! Joepie. Ik zoek verder!"
+    "quote": "Cadeau twee gevonden! Joepie. Ik zoek verder!",
+    "hasGift": true
   },
   {
     "location": "Toilet, tweede verdieping",
@@ -12911,7 +12915,8 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   {
     "location": "Logeerkamer, tweede verdieping, onder het bed: cadeau 3 en QR-code samen",
     "hint": "Cadeau drie ligt in de logeerkamer op de tweede verdieping, onder het bed.",
-    "quote": "Cadeau drie gevonden! Er is nog één cadeau te gaan, dus ik blijf zoeken!"
+    "quote": "Cadeau drie gevonden! Er is nog één cadeau te gaan, dus ik blijf zoeken!",
+    "hasGift": true
   },
   {
     "location": "Toilet, eerste verdieping",
@@ -12975,6 +12980,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       var editor = document.getElementById("editor");
       var select = document.getElementById("edit-select");
       var editLocation = document.getElementById("edit-location");
+      var editHasGift = document.getElementById("edit-has-gift");
       var editHint = document.getElementById("edit-hint");
       var editQuote = document.getElementById("edit-quote");
       var editToken = document.getElementById("edit-token");
@@ -13131,12 +13137,12 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       function showSearch() {
         document.getElementById("eyebrow").textContent = "Zoek het signaal";
         document.getElementById("gift-title").textContent = "Zoek en scan een QR-code";
-        document.getElementById("hint").textContent = wrongScans >= 3 ? hintText() : "Ga op zoek en scan de QR-code die je vindt.";
+        document.getElementById("hint").textContent = wrongScans >= 3 ? "Hint: " + hintText() : "Ga op zoek en scan de QR-code die je vindt.";
         positionMarker(false);
       }
 
       function hintText() {
-        return "Hint: " + gifts[index].hint + " Laat mij hier maar achter, ik kom later nog van pas.";
+        return gifts[index].hint + " Ik laat dit kaartje hier maar achter, het komt later nog van pas.";
       }
 
       function copyGifts(source) {
@@ -13145,6 +13151,11 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 
       function updateDraft() {
         draft[selected].location = editLocation.value;
+        if (editHasGift.checked) {
+          draft[selected].hasGift = true;
+        } else {
+          delete draft[selected].hasGift;
+        }
         draft[selected].hint = editHint.value;
         draft[selected].quote = editQuote.value;
       }
@@ -13152,6 +13163,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       function showEditorGift() {
         var gift = draft[selected];
         editLocation.value = gift.location;
+        editHasGift.checked = !!gift.hasGift;
         editHint.value = gift.hint;
         editQuote.value = gift.quote;
         positionMarker(true);
@@ -13209,6 +13221,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         publishButton.disabled = false;
         select.disabled = false;
         editLocation.disabled = false;
+        editHasGift.disabled = false;
         editHint.disabled = false;
         editQuote.disabled = false;
         editToken.disabled = false;
@@ -13241,6 +13254,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         publishButton.disabled = true;
         select.disabled = true;
         editLocation.disabled = true;
+        editHasGift.disabled = true;
         editHint.disabled = true;
         editQuote.disabled = true;
         editToken.disabled = true;
@@ -13523,7 +13537,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       }
 
       function showScanResult(correct, repeated) {
-        var quote = correct ? gifts[index].quote + " Ik neem dit kaartje mee!" : repeated ? "Hé, dat kaartje heb ik net al gescand! Niet valsspelen, ik zoek een ander kaartje!" : "Helaas, hier ligt het niet! Ik laat het kaartje liggen en zoek verder!";
+        var quote = correct ? gifts[index].quote + (gifts[index].hasGift ? " Ik neem dit cadeau en kaartje mee, hou ze stevig vast en breng ze eerst naar Lisette." : " Ik neem dit kaartje mee, hou het stevig vast in mijn hand en breng het eerst naar Lisette.") + " Zij raakt tenminste nooit iets kwijt!" : repeated ? "Hé, dat kaartje heb ik net al gescand! Niet valsspelen, ik zoek een ander kaartje!" : "Helaas, hier ligt het niet! Ik laat het kaartje liggen en zoek verder!";
         if (correct) {
           wrongScans = 0;
         } else {
@@ -13531,7 +13545,8 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
             wrongScans += 1;
           }
           if (wrongScans >= 3) {
-            quote += " " + hintText();
+            quote = repeated ? "Hé, dat kaartje heb ik net al gescand! Niet valsspelen! Ik krijg wel een hint: " : "Helaas, hier ligt het niet! Ik krijg wel een hint: ";
+            quote += hintText();
           }
         }
         stopScanner();
@@ -13842,6 +13857,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         showEditorGift();
       });
       editLocation.addEventListener("input", updateDraft);
+      editHasGift.addEventListener("change", updateDraft);
       editHint.addEventListener("input", updateDraft);
       editQuote.addEventListener("input", updateDraft);
       publishButton.addEventListener("click", publish);
