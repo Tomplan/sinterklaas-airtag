@@ -12925,13 +12925,18 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   },
   {
     "location": "Garage, op een andere plek dan kaartje 1",
-    "hint": "Waar begon mijn zoektocht ook alweer? Misschien ligt daar nog iets. Weet zeker dat je alle kaartjes gescand hebt?",
+    "hint": "Waar ben ik ook alweer aan mijn zoektocht begonnen? Misschien vind ik daar nog iets. Heb ik alle kaartjes al gescand?",
     "quote": "Het laatste signaal komt van de plek waar ik aan deze zoektocht begon. Terug naar de bank!"
   },
   {
     "location": "In Bartjans broekzak: laatste QR-code",
-    "hint": "Misschien is wat ik zoek wel dichterbij dan ik denk!",
-    "quote": "Die QR-code zat al die tijd in mijn broekzak! HAHAHA!\nHet laatste cadeau ligt in de koelkast. Ik ga het halen!"
+    "hint": "Ik vraag Lisette wel even om raad. Zij weet altijd alles te vinden!",
+    "hintPrefix": "Ik heb ook dit kaartje al aan Lisette gegeven! ",
+    "hintSuffix": "",
+    "wrongScanQuote": "Dit kaartje heb ik al gevonden en aan Lisette gegeven. Ik zoek verder naar het laatste kaartje!",
+    "repeatScanQuote": "Hé, dit kaartje heb ik net al gescand en aan Lisette gegeven! Ik speel vals als ik het opnieuw scan. Ik zoek een ander kaartje!",
+    "quote": "Die QR-code zat al die tijd in mijn broekzak! HAHAHA! Ik heb nu alle kaartjes gevonden. Ik geef dit laatste kaartje aan Lisette en haal daarna het laatste cadeau uit de koelkast!",
+    "quoteIncludesTransfer": true
   }
 ]/* END GIFTS */;
 
@@ -13142,7 +13147,9 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       }
 
       function hintText() {
-        return gifts[index].hint + " Ik laat dit kaartje hier maar achter, het komt later nog van pas.";
+        var gift = gifts[index];
+        var suffix = gift.hintSuffix === undefined ? " Ik laat dit kaartje hier maar achter, het komt later nog van pas." : gift.hintSuffix;
+        return gift.hint + suffix;
       }
 
       function copyGifts(source) {
@@ -13537,7 +13544,9 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       }
 
       function showScanResult(correct, repeated) {
-        var quote = correct ? gifts[index].quote + (gifts[index].hasGift ? " Ik neem dit cadeau en kaartje mee, hou ze stevig vast en breng ze eerst naar Lisette." : " Ik neem dit kaartje mee, hou het stevig vast in mijn hand en breng het eerst naar Lisette.") + " Zij raakt tenminste nooit iets kwijt!" : repeated ? "Hé, dat kaartje heb ik net al gescand! Niet valsspelen, ik zoek een ander kaartje!" : "Helaas, hier ligt het niet! Ik laat het kaartje liggen en zoek verder!";
+        var gift = gifts[index];
+        var repeatQuote = gift.repeatScanQuote || "Hé, dat kaartje heb ik net al gescand! Niet valsspelen, ik zoek een ander kaartje!";
+        var quote = correct ? gift.quote + (gift.quoteIncludesTransfer ? "" : (gift.hasGift ? " Ik neem dit cadeau en kaartje mee, hou ze stevig vast en breng ze eerst naar Lisette." : " Ik neem dit kaartje mee, hou het stevig vast in mijn hand en breng het eerst naar Lisette.") + " Zij raakt tenminste nooit iets kwijt!") : repeated ? repeatQuote : (gift.wrongScanQuote || "Ik heb het verkeerde kaartje gescand. Ik laat het hier liggen en zoek verder!");
         if (correct) {
           wrongScans = 0;
         } else {
@@ -13545,7 +13554,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
             wrongScans += 1;
           }
           if (wrongScans >= 3) {
-            quote = repeated ? "Hé, dat kaartje heb ik net al gescand! Niet valsspelen! Ik krijg wel een hint: " : "Helaas, hier ligt het niet! Ik krijg wel een hint: ";
+            quote = repeated ? repeatQuote + " Ik krijg wel een hint: " : (gift.hintPrefix || "Ik heb het hier niet gevonden! Ik krijg wel een hint: ");
             quote += hintText();
           }
         }
@@ -13577,6 +13586,10 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 
       function handleScan(data) {
         if (/^sinterklaas-speurtocht:[1-9][0-9]*$/.test(data) && Number(data.slice("sinterklaas-speurtocht:".length)) <= gifts.length) {
+          if (Number(data.slice("sinterklaas-speurtocht:".length)) <= index) {
+            scannerMessage.textContent = "Die QR-code heb ik al gescand. Ik zoek verder!";
+            return false;
+          }
           if (data === lastScannedCard) {
             showScanResult(false, true);
           } else {
