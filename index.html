@@ -41,6 +41,7 @@
     .launch-label { display: block; margin-top: 20px; margin-bottom: auto; color: #fff; font-size: 24px; font-weight: bold; }
     .panel { -webkit-flex: none; flex: none; max-height: 65%; overflow-y: auto; margin: 12px 16px 16px; padding: 20px; border-radius: 20px; background: #101012; -webkit-overflow-scrolling: touch; }
     .eyebrow { margin: 0 0 5px; color: #30d158; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+    .eyebrow strong { font-size: 18px; }
     h1 { margin: 0 0 8px; font-size: 24px; line-height: 1.15; }
     h1:empty { display: none; }
     .hint { margin: 0 0 15px; color: #c7c7cc; font-size: 16px; line-height: 1.35; }
@@ -101,7 +102,7 @@
     @media (orientation: portrait) {
       .app { -webkit-justify-content: center; justify-content: center; padding-top: 32px; padding-bottom: 32px; }
       .map { -webkit-flex: 0 1 60vw; flex: 0 1 60vw; max-height: calc(60vw - 19.2px); margin: 0 16px; border-radius: 20px; background: #101012; }
-      .panel { display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; height: 360px; margin-top: 8px; }
+      .panel { display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; height: 390px; margin-top: 8px; }
       .panel-copy, .panel-actions { -webkit-flex: none; flex: none; }
       .panel-actions { display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; margin-top: auto; }
       .panel .message:empty { display: none; }
@@ -13118,16 +13119,24 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       }
 
       function showIntro() {
-        document.getElementById("eyebrow").textContent = "Welkom Bartjan - Lees luidop";
-        document.getElementById("gift-title").textContent = "Op zoek naar je cadeaus";
-        document.getElementById("hint").textContent = "Zoek de QR-codes in huis en scan ze met de app. De losse kaartjes liggen in het zicht. Zoek niet onder of achter spullen, tenzij een aanwijzing je daarheen stuurt. Luister goed naar het piepje en kijk af en toe naar het kruisje: misschien helpen ze je de kaartjes te vinden! Lees (of ROEP) elke boodschap luidop zodat iedereen je kan horen. Een juist kaartje mag je meenemen. Laat de andere liggen: die kunnen later alsnog helpen. Blijf zoeken tot je alle vier de cadeaus hebt gevonden!";
+        var eyebrow = document.getElementById("eyebrow");
+        var readAloud = document.createElement("strong");
+        eyebrow.textContent = "";
+        readAloud.textContent = "Lees luidop";
+        eyebrow.appendChild(readAloud);
+        document.getElementById("gift-title").textContent = "Welkom Bartjan, ga op zoek naar je cadeaus!";
+        document.getElementById("hint").textContent = "Zoek QR-codes in huis en scan ze. Losse kaartjes liggen in het zicht; zoek alleen onder of achter spullen als een aanwijzing dat zegt. Luister naar het piepje en kijk naar het kruisje: misschien helpen ze! Lees (of ROEP) elke boodschap luidop zodat iedereen je kan horen. Geeft een kaartje een aanwijzing? Neem het dan mee. Laat de andere kaartjes liggen; die komen later misschien nog van pas. Zoek tot je alle vier de cadeaus hebt gevonden! Vraag Lisette om de AirTag aan je broek vast te maken. Stel je voor dat je tijdens het zoeken ook nog je speurtoestel kwijtraakt… dan zijn we wel even bezig!";
       }
 
       function showSearch() {
         document.getElementById("eyebrow").textContent = "Zoek het signaal";
         document.getElementById("gift-title").textContent = "Zoek en scan een QR-code";
-        document.getElementById("hint").textContent = wrongScans >= 3 ? "Hint: " + gifts[index].hint : "Ga op zoek en scan de QR-code die je vindt.";
+        document.getElementById("hint").textContent = wrongScans >= 3 ? hintText() : "Ga op zoek en scan de QR-code die je vindt.";
         positionMarker(false);
+      }
+
+      function hintText() {
+        return "Hint: " + gifts[index].hint + " Laat mij hier maar achter, ik kom later nog van pas.";
       }
 
       function copyGifts(source) {
@@ -13522,7 +13531,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
             wrongScans += 1;
           }
           if (wrongScans >= 3) {
-            quote += " Hint: " + gifts[index].hint;
+            quote += " " + hintText();
           }
         }
         stopScanner();
