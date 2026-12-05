@@ -184,6 +184,7 @@
         </div>
         <div class="controls" id="scan-controls" style="display:none">
           <button type="button" id="scan">Scan QR-code</button>
+          <button type="button" id="manual-hint" style="display:none">HINT</button>
         </div>
         <div class="controls" id="next-controls" style="display:none">
           <button type="button" id="next">Verder zoeken</button>
@@ -201,7 +202,7 @@
         <input id="edit-location" type="text" maxlength="200">
       </label>
       <label><input id="edit-has-gift" type="checkbox">Bij dit kaartje ligt een cadeau</label>
-      <label>Hint na drie verkeerde kaartjes
+      <label>Hinttekst
         <textarea id="edit-hint" maxlength="500"></textarea>
       </label>
       <label>Tekst om luidop voor te lezen na het scannen
@@ -12916,16 +12917,19 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     "location": "Logeerkamer, tweede verdieping, onder het bed: cadeau 3 en QR-code samen",
     "hint": "Cadeau drie ligt in de logeerkamer op de tweede verdieping, onder het bed.",
     "quote": "Cadeau drie gevonden! Er is nog één cadeau te gaan, dus ik blijf zoeken!",
-    "hasGift": true
+    "hasGift": true,
+    "hintAfterWrongScans": 2
   },
   {
     "location": "Toilet, eerste verdieping",
     "hint": "Op de eerste verdieping is een klein kamertje dat iedereen weleens nodig heeft.",
-    "quote": "Goed zo, ik ben weer een stap verder. Zou ik beneden meer geluk hebben?"
+    "quote": "Goed zo, ik ben weer een stap verder. Zou ik beneden meer geluk hebben?",
+    "hintAfterWrongScans": 1
   },
   {
     "location": "Garage, op een andere plek dan kaartje 1",
     "hint": "Waar ben ik ook alweer aan mijn zoektocht begonnen? Misschien vind ik daar nog iets. Heb ik alle kaartjes al gescand?",
+    "hintSuffix": "",
     "quote": "Het laatste signaal komt van de plek waar ik aan deze zoektocht begon. Terug naar de bank!"
   },
   {
@@ -13140,9 +13144,11 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       }
 
       function showSearch() {
+        var hintThreshold = gifts[index].hintAfterWrongScans || 3;
         document.getElementById("eyebrow").textContent = "Zoek het signaal";
         document.getElementById("gift-title").textContent = "Zoek en scan een QR-code";
-        document.getElementById("hint").textContent = wrongScans >= 3 ? "Hint: " + hintText() : "Ga op zoek en scan de QR-code die je vindt.";
+        document.getElementById("hint").textContent = wrongScans >= hintThreshold ? "Hint: " + hintText() : "Ga op zoek en scan de QR-code die je vindt.";
+        document.getElementById("manual-hint").style.display = index === 10 ? "" : "none";
         positionMarker(false);
       }
 
@@ -13546,6 +13552,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       function showScanResult(correct, repeated) {
         var gift = gifts[index];
         var repeatQuote = gift.repeatScanQuote || "Hé, dat kaartje heb ik net al gescand! Niet valsspelen, ik zoek een ander kaartje!";
+        var hintThreshold = gift.hintAfterWrongScans || 3;
         var quote = correct ? gift.quote + (gift.quoteIncludesTransfer ? "" : (gift.hasGift ? " Ik neem dit cadeau en kaartje mee, hou ze stevig vast en breng ze eerst naar Lisette." : " Ik neem dit kaartje mee, hou het stevig vast in mijn hand en breng het eerst naar Lisette.") + " Zij raakt tenminste nooit iets kwijt!") : repeated ? repeatQuote : (gift.wrongScanQuote || "Ik heb het verkeerde kaartje gescand. Ik laat het hier liggen en zoek verder!");
         if (correct) {
           wrongScans = 0;
@@ -13553,7 +13560,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
           if (!repeated) {
             wrongScans += 1;
           }
-          if (wrongScans >= 3) {
+          if (wrongScans >= hintThreshold) {
             quote = repeated ? repeatQuote + " Ik krijg wel een hint: " : (gift.hintPrefix || "Ik heb het hier niet gevonden! Ik krijg wel een hint: ");
             quote += hintText();
           }
@@ -13586,7 +13593,9 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 
       function handleScan(data) {
         if (/^sinterklaas-speurtocht:[1-9][0-9]*$/.test(data) && Number(data.slice("sinterklaas-speurtocht:".length)) <= gifts.length) {
-          if (Number(data.slice("sinterklaas-speurtocht:".length)) <= index) {
+          var scannedCard = Number(data.slice("sinterklaas-speurtocht:".length));
+          var finalSearch = index === gifts.length - 1;
+          if (scannedCard <= index && (!finalSearch || scannedCard === index)) {
             scannerMessage.textContent = "Die QR-code heb ik al gescand. Ik zoek verder!";
             return false;
           }
@@ -13897,6 +13906,9 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         startSearch();
       });
       document.getElementById("scan").addEventListener("click", startScanner);
+      document.getElementById("manual-hint").addEventListener("click", function () {
+        document.getElementById("hint").textContent = "Hint: " + hintText();
+      });
       document.getElementById("stop-scan").addEventListener("click", stopScanner);
       document.getElementById("next").addEventListener("click", function () {
         awaitingNext = false;
